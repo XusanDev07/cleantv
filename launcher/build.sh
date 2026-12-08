@@ -13,11 +13,12 @@ mkdir -p out/cls out/gen
 "$BT/aapt2" compile --dir res -o out/res.zip
 "$BT/aapt2" link --manifest AndroidManifest.xml -I "$JAR" --java out/gen -o out/base.apk out/res.zip
 javac -nowarn -encoding UTF-8 -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -d out/cls \
-  src/uz/tv/home/Namoz.java src/uz/tv/home/Uz.java src/uz/tv/home/Fon.java src/uz/tv/home/Home.java $(find out/gen -name '*.java')
+  src/uz/tv/home/Namoz.java src/uz/tv/home/Uz.java src/uz/tv/home/Fon.java src/uz/tv/home/Home.java src/uz/tv/home/AllApps.java $(find out/gen -name '*.java')
+# d8 8.2.2 NPEs on javac-21 anonymous/inner classes: use lambdas, static nested or top-level classes only
 "$BT/d8" --release --lib "$JAR" --min-api 26 --output out $(find out/cls -name '*.class')
 (cd out && zip -q base.apk classes.dex)
 "$BT/zipalign" -f 4 out/base.apk out/aligned.apk
 [ -f key.jks ] || keytool -genkeypair -keystore key.jks -storepass android -keypass android \
   -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname CN=home
-"$BT/apksigner" sign --ks key.jks --ks-pass pass:android --out home.apk out/aligned.apk
+"$BT/apksigner" sign --v4-signing-enabled false --ks key.jks --ks-pass pass:android --out home.apk out/aligned.apk
 ls -l home.apk

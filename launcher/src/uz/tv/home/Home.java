@@ -7,22 +7,27 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextClock;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.File;
 import java.time.LocalDate;
@@ -42,6 +47,15 @@ public class Home extends Activity implements Runnable {
     ImageView cur, nxt;
     LinearLayout leftPanel, rightPanel;
     TextView date, next, capTitle, capCredit;
+    LinearLayout row;
+    boolean shown;
+    final Runnable hideRow = () -> hideRow(true);
+    static final int SLIDE = 250, SHIFT = 140, AUTOHIDE = 10000;
+    static final String[] NAMES = {"YouTube", "Brauzer", "Telegram", "PDF", "Televizor", "Sozlamalar", "Barchasi"};
+    static final String[] PKGS = {"com.google.android.youtube.tv", "com.android.chrome", "com.android.chrome",
+            "uz.tv.pdf", "com.hisilicon.tvui", "com.android.tv.settings", null};
+    static final int[] ICONS = {R.drawable.ic_youtube, R.drawable.ic_brauzer, R.drawable.ic_telegram,
+            R.drawable.ic_pdf, R.drawable.ic_tv, R.drawable.ic_sozlamalar, R.drawable.ic_barchasi};
     int idx = 0;
     boolean running, asked;
     LocalDate cacheDay;
@@ -102,8 +116,122 @@ public class Home extends Activity implements Runnable {
         rp.rightMargin = 56;
         rp.bottomMargin = 48;
         root.addView(rightPanel, rp);
+        buildRow();
         setContentView(root);
         refreshText();
+    }
+
+    void buildRow() {
+        row = new LinearLayout(this);
+        row.setPadding(16, 12, 16, 12);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xA8080A0E);
+        g.setCornerRadius(24);
+        row.setBackground(g);
+        for (int i = 0; i < NAMES.length; i++) {
+            final int n = i;
+            LinearLayout b = new LinearLayout(this);
+            b.setOrientation(LinearLayout.VERTICAL);
+            b.setGravity(Gravity.CENTER);
+            b.setFocusable(true);
+            b.setClickable(true);
+            ImageView ic = new ImageView(this);
+            ic.setImageResource(ICONS[i]);
+            ic.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+            TextView t = text(15);
+            t.setGravity(Gravity.CENTER);
+            t.setText(NAMES[i]);
+            b.addView(ic, new LinearLayout.LayoutParams(32, 32));
+            b.addView(t, new LinearLayout.LayoutParams(-2, -2));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(16);
+            bg.setColor(Color.TRANSPARENT);
+            b.setBackground(bg);
+            b.setOnFocusChangeListener((v, f) -> {
+                int c = f ? 0xFF0B0D12 : Color.WHITE;
+                bg.setColor(f ? Color.WHITE : Color.TRANSPARENT);
+                ic.setImageTintList(ColorStateList.valueOf(c));
+                t.setTextColor(c);
+            });
+            b.setOnClickListener(v -> open(n));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(96, 84);
+            if (i < NAMES.length - 1) lp.rightMargin = 8;
+            row.addView(b, lp);
+        }
+        row.setVisibility(View.GONE);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = 28;
+        root.addView(row, lp);
+    }
+
+    void open(int n) {
+        if (PKGS[n] == null) {
+            startActivity(new Intent(this, AllApps.class));
+            return;
+        }
+        Intent in = n == 2 ? new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://web.telegram.org/a/")).setPackage(PKGS[n])
+                : getPackageManager().getLeanbackLaunchIntentForPackage(PKGS[n]);
+        if (in == null) in = getPackageManager().getLaunchIntentForPackage(PKGS[n]);
+        try {
+            startActivity(in);
+        } catch (RuntimeException e) { // null intent or not installed
+            Toast.makeText(this, "Ilova topilmadi", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    void showRow() {
+        shown = true;
+        row.setTranslationY(200);
+        row.setVisibility(View.VISIBLE);
+        row.animate().translationY(0).setDuration(SLIDE).withEndAction(null);
+        leftPanel.animate().translationY(-SHIFT).setDuration(SLIDE);
+        rightPanel.animate().translationY(-SHIFT).setDuration(SLIDE);
+        row.getChildAt(0).requestFocus();
+        ui.removeCallbacks(hideRow);
+        ui.postDelayed(hideRow, AUTOHIDE);
+    }
+
+    void hideRow(boolean animate) {
+        ui.removeCallbacks(hideRow);
+        shown = false;
+        if (animate) {
+            row.animate().translationY(200).setDuration(SLIDE).withEndAction(() -> {
+                if (!shown) row.setVisibility(View.GONE);
+            });
+            leftPanel.animate().translationY(0).setDuration(SLIDE);
+            rightPanel.animate().translationY(0).setDuration(SLIDE);
+        } else {
+            row.animate().cancel();
+            leftPanel.animate().cancel();
+            rightPanel.animate().cancel();
+            row.setVisibility(View.GONE);
+            leftPanel.setTranslationY(0);
+            rightPanel.setTranslationY(0);
+        }
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (!shown) {
+            if (k == KeyEvent.KEYCODE_BACK) return true; // a HOME activity never finishes
+            if (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) showRow();
+                return true;
+            }
+            return super.dispatchKeyEvent(e);
+        }
+        ui.removeCallbacks(hideRow);
+        ui.postDelayed(hideRow, AUTOHIDE);
+        if (k == KeyEvent.KEYCODE_BACK) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) hideRow(true);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        hideRow(false);
     }
 
     ImageView img() {
@@ -150,6 +278,7 @@ public class Home extends Activity implements Runnable {
     @Override protected void onPause() {
         running = false;
         ui.removeCallbacksAndMessages(null);
+        hideRow(false);
         unregisterReceiver(clock);
         super.onPause();
     }
@@ -203,15 +332,16 @@ public class Home extends Activity implements Runnable {
             o.inSampleSize = s;
             Bitmap raw = BitmapFactory.decodeFile(f.getPath(), o);
             if (raw == null) return null;
-            // center-crop scale to exactly W x H
+            // center-crop + scale to exactly W x H in one allocation
             float k = Math.max((float) W / raw.getWidth(), (float) H / raw.getHeight());
             int cw = Math.min(raw.getWidth(), Math.round(W / k)), ch = Math.min(raw.getHeight(), Math.round(H / k));
-            Bitmap crop = Bitmap.createBitmap(raw, (raw.getWidth() - cw) / 2, (raw.getHeight() - ch) / 2, cw, ch);
-            Bitmap out = Bitmap.createScaledBitmap(crop, W, H, true);
-            if (crop != raw) crop.recycle();
+            Matrix m = new Matrix();
+            m.setScale((float) W / cw, (float) H / ch);
+            Bitmap out = Bitmap.createBitmap(raw, (raw.getWidth() - cw) / 2, (raw.getHeight() - ch) / 2, cw, ch, m, true);
             if (out != raw) raw.recycle();
             return out;
         } catch (Throwable t) { // includes OOM: skip this image
+            Log.w("uz.tv.home", "decode failed: " + f, t);
             return null;
         }
     }
@@ -241,11 +371,15 @@ public class Home extends Activity implements Runnable {
             if (oldBmp != null) oldBmp.recycle();
             return;
         }
+        in.animate().cancel();
+        old.animate().cancel();
+        old.setAlpha(1f); // outgoing stays opaque underneath: no dip toward black
         in.setImageBitmap(b);
         in.setAlpha(0f);
-        in.animate().alpha(1f).setDuration(FADE);
-        old.animate().alpha(0f).setDuration(FADE).withEndAction(() -> {
-            old.setImageDrawable(null);
+        root.removeView(in); // incoming goes on top of outgoing, below the panels
+        root.addView(in, 1);
+        in.animate().alpha(1f).setDuration(FADE).withEndAction(() -> {
+            if (bmpOf(old) == oldBmp) old.setImageDrawable(null);
             if (oldBmp != null) oldBmp.recycle();
         });
         cur = in;
