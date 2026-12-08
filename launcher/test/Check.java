@@ -74,6 +74,10 @@ public class Check {
             eq(true, Fon.caption(new File(d, "b.JPG")) == null, "captionMissing");
             Files.write(new File(d, "a.txt").toPath(), " \n\n".getBytes(StandardCharsets.UTF_8));
             eq(true, Fon.caption(a) == null, "captionEmpty");
+            Files.write(new File(d, "a.txt").toPath(), new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF, '\n'});
+            eq(true, Fon.caption(a) == null, "captionBomOnly");
+            Files.write(new File(d, "a.txt").toPath(), new String(new char[4097]).replace((char) 0, 'x').getBytes(StandardCharsets.UTF_8));
+            eq(true, Fon.caption(a) == null, "captionTooBig");
         } finally {
             for (File f : d.listFiles()) f.delete();
             d.delete();

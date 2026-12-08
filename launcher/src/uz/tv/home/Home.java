@@ -54,6 +54,7 @@ public class Home extends Activity implements Runnable {
     static final String[] NAMES = {"YouTube", "Brauzer", "Telegram", "PDF", "Televizor", "Sozlamalar", "Barchasi"};
     static final int[] ICONS = {R.drawable.ic_youtube, R.drawable.ic_brauzer, R.drawable.ic_telegram,
             R.drawable.ic_pdf, R.drawable.ic_tv, R.drawable.ic_sozlamalar, R.drawable.ic_barchasi};
+    static final int KEYCODE_SOURCE = 2001; // Hikeen remote SOURCE
     int idx = 0;
     boolean running, asked;
     LocalDate cacheDay;
@@ -107,6 +108,11 @@ public class Home extends Activity implements Runnable {
         rightPanel = panel();
         capTitle = text(20);
         capCredit = text(14);
+        for (TextView t : new TextView[]{capTitle, capCredit}) {
+            t.setMaxWidth(560);
+            t.setMaxLines(2);
+            t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        }
         rightPanel.addView(capTitle);
         rightPanel.addView(capCredit);
         rightPanel.setVisibility(View.GONE);
@@ -226,6 +232,10 @@ public class Home extends Activity implements Runnable {
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
+        if (k == KEYCODE_SOURCE) {
+            if (e.getAction() == KeyEvent.ACTION_UP && e.getRepeatCount() == 0) open(4);
+            return true;
+        }
         if (!shown) {
             if (k == KeyEvent.KEYCODE_BACK) return true; // a HOME activity never finishes
             if (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
@@ -317,6 +327,14 @@ public class Home extends Activity implements Runnable {
 
     // Background thread: list, decode, read caption.
     void load(int i) {
+        try {
+            load0(i);
+        } catch (Throwable t) { // never let a bad file kill HOME
+            Log.w("uz.tv.home", "load failed", t);
+        }
+    }
+
+    void load0(int i) {
         File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Fon");
         List<File> files = Fon.list(dir);
         Bitmap bmp = null;
@@ -340,18 +358,33 @@ public class Home extends Activity implements Runnable {
             BitmapFactory.decodeFile(f.getPath(), o);
             int w = o.outWidth, h = o.outHeight;
             if (w <= 0 || h <= 0) return null;
+            int rot = 0;
+            try {
+                int ex = new android.media.ExifInterface(f.getPath()).getAttributeInt(
+                        android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL);
+                rot = ex == 6 ? 90 : ex == 3 ? 180 : ex == 8 ? 270 : 0;
+            } catch (Exception e) { /* no EXIF: upright */ }
+            if (rot == 90 || rot == 270) { int t = w; w = h; h = t; } // upright dimensions
             int s = Fon.sampleSize(w, h, W, H);
             while ((long) (w / s) * (h / s) > 2560L * 1440) s *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = s;
             Bitmap raw = BitmapFactory.decodeFile(f.getPath(), o);
             if (raw == null) return null;
-            // center-crop + scale to exactly W x H in one allocation
-            float k = Math.max((float) W / raw.getWidth(), (float) H / raw.getHeight());
-            int cw = Math.min(raw.getWidth(), Math.round(W / k)), ch = Math.min(raw.getHeight(), Math.round(H / k));
+            // center-crop + rotate + scale to exactly W x H in one allocation
+            boolean sw = rot == 90 || rot == 270;
+            int rw = sw ? raw.getHeight() : raw.getWidth(), rh = sw ? raw.getWidth() : raw.getHeight(); // upright size
+            float k = Math.max((float) W / rw, (float) H / rh);
+            int cw = Math.min(rw, Math.round(W / k)), ch = Math.min(rh, Math.round(H / k)); // crop in upright space
+            int cx = (rw - cw) / 2, cy = (rh - ch) / 2;
+            // map upright crop rect back to raw pixel space
+            int sx = rot == 90 ? cy : rot == 270 ? rh - cy - ch : rot == 180 ? rw - cx - cw : cx;
+            int sy = rot == 90 ? rw - cx - cw : rot == 270 ? cx : rot == 180 ? rh - cy - ch : cy;
+            int sw2 = sw ? ch : cw, sh2 = sw ? cw : ch;
             Matrix m = new Matrix();
-            m.setScale((float) W / cw, (float) H / ch);
-            Bitmap out = Bitmap.createBitmap(raw, (raw.getWidth() - cw) / 2, (raw.getHeight() - ch) / 2, cw, ch, m, true);
+            m.postRotate(rot);
+            m.postScale((float) W / cw, (float) H / ch);
+            Bitmap out = Bitmap.createBitmap(raw, sx, sy, sw2, sh2, m, true);
             if (out != raw) raw.recycle();
             return out;
         } catch (Throwable t) { // includes OOM: skip this image

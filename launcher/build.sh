@@ -18,6 +18,12 @@ javac -nowarn -encoding UTF-8 -Xlint:-options -source 8 -target 8 -bootclasspath
 "$BT/d8" --release --lib "$JAR" --min-api 26 --output out $(find out/cls -name '*.class')
 (cd out && zip -q base.apk classes.dex)
 "$BT/zipalign" -f 4 out/base.apk out/aligned.apk
+# Keep key.jks: a new key cannot update the installed launcher.
+BACKUP=/home/xusandev/tv-maintenance/keys/uz.tv.home-key.jks
+if [ ! -f key.jks ] && [ -f "$BACKUP" ]; then
+  echo "key.jks missing: restore it from $BACKUP" >&2
+  exit 1
+fi
 [ -f key.jks ] || keytool -genkeypair -keystore key.jks -storepass android -keypass android \
   -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname CN=home
 "$BT/apksigner" sign --v4-signing-enabled false --ks key.jks --ks-pass pass:android --out home.apk out/aligned.apk

@@ -11,7 +11,7 @@ $ADB push fon/. /sdcard/Pictures/Fon/
 $ADB shell cmd package set-home-activity uz.tv.home/.Home
 $ADB shell input keyevent KEYCODE_HOME
 
-# Rollback: restore the Zeasn launcher. Each line runs as: adb -s SERIAL shell <line>
-# pm enable com.zeasn.launcher
+# Do NOT disable com.zeasn.launcher: SOURCE (antenna/HDMI) only works inside Zeasn.
+# Rollback (adb -P 5038 -s SERIAL shell <line>):
 # pm enable zeasn.open.technical.tv.store
 # cmd package set-home-activity com.zeasn.launcher/.ui.MainActivity

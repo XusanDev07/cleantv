@@ -64,7 +64,11 @@ public class AllApps extends Activity {
         Set<String> seen = new HashSet<>();
         seen.add(getPackageName());
         List<ResolveInfo> items = new ArrayList<>();
-        for (ResolveInfo r : all) if (seen.add(r.activityInfo.packageName)) items.add(r);
+        for (ResolveInfo r : all) {
+            String perm = r.activityInfo.permission; // e.g. tvui: signature permission, launch always fails
+            if (perm != null && checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) continue;
+            if (seen.add(r.activityInfo.packageName)) items.add(r);
+        }
         items.sort((x, y) -> x.loadLabel(pm).toString().compareToIgnoreCase(y.loadLabel(pm).toString()));
 
         GridView g = new GridView(this);

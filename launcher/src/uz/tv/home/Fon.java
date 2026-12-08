@@ -30,10 +30,12 @@ public final class Fon {
         String n = img.getName();
         int dot = n.lastIndexOf('.');
         File txt = new File(img.getParentFile(), (dot > 0 ? n.substring(0, dot) : n) + ".txt");
+        if (txt.length() > 4096) return null; // a caption is two short lines
         try {
             List<String> got = new ArrayList<>();
-            for (String line : Files.readAllLines(txt.toPath(), StandardCharsets.UTF_8)) {
-                if (!line.trim().isEmpty()) got.add(line.trim());
+            for (String raw : Files.readAllLines(txt.toPath(), StandardCharsets.UTF_8)) {
+                String line = raw.replace("\uFEFF", "").trim();
+                if (!line.isEmpty()) got.add(line);
                 if (got.size() == 2) break;
             }
             if (got.isEmpty()) return null;
