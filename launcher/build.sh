@@ -4,3 +4,20 @@ cd "$(dirname "$0")"
 mkdir -p out/test
 javac --release 8 -encoding UTF-8 -Xlint:-options -d out/test src/uz/tv/home/Namoz.java src/uz/tv/home/Uz.java src/uz/tv/home/Fon.java test/Check.java
 java -cp out/test Check test
+
+# APK
+BT=$HOME/Android/Sdk/build-tools/34.0.0
+JAR=$HOME/Android/Sdk/platforms/android-34/android.jar
+rm -rf out/cls out/gen out/res.zip out/base.apk out/aligned.apk out/classes.dex
+mkdir -p out/cls out/gen
+"$BT/aapt2" compile --dir res -o out/res.zip
+"$BT/aapt2" link --manifest AndroidManifest.xml -I "$JAR" --java out/gen -o out/base.apk out/res.zip
+javac -nowarn -encoding UTF-8 -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -d out/cls \
+  src/uz/tv/home/Namoz.java src/uz/tv/home/Uz.java src/uz/tv/home/Fon.java src/uz/tv/home/Home.java $(find out/gen -name '*.java')
+"$BT/d8" --release --lib "$JAR" --min-api 26 --output out $(find out/cls -name '*.class')
+(cd out && zip -q base.apk classes.dex)
+"$BT/zipalign" -f 4 out/base.apk out/aligned.apk
+[ -f key.jks ] || keytool -genkeypair -keystore key.jks -storepass android -keypass android \
+  -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname CN=home
+"$BT/apksigner" sign --ks key.jks --ks-pass pass:android --out home.apk out/aligned.apk
+ls -l home.apk
