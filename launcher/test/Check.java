@@ -1,6 +1,10 @@
+import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Arrays;
+import uz.tv.home.Fon;
 import uz.tv.home.Namoz;
 import uz.tv.home.Uz;
 
@@ -49,9 +53,43 @@ public class Check {
         eq("Shom 16:58 - 1 soat 45 daqiqadan keyin", Uz.nextLine(913, T, T), "exact tie");
     }
 
+    static void fon() throws Exception {
+        eq(0, Fon.list(new File("/yo'q")).size(), "listMissingDir");
+        eq(0, Fon.list(null).size(), "listNull");
+        File d = Files.createTempDirectory("fon").toFile();
+        try {
+            for (String n : new String[]{"b.JPG", "a.jpeg", "c.txt", "d.webp", "e.gif"})
+                Files.write(new File(d, n).toPath(), new byte[]{1});
+            List<String> names = new java.util.ArrayList<>();
+            for (File f : Fon.list(d)) names.add(f.getName());
+            eq("[a.jpeg, b.JPG, d.webp]", names.toString(), "listFilters");
+
+            File a = new File(d, "a.jpeg");
+            Files.write(new File(d, "a.txt").toPath(),
+                "Gargantua va Endurance\nInterstellar - Christopher Nolan, 2014\n".getBytes(StandardCharsets.UTF_8));
+            eq("[Gargantua va Endurance, Interstellar - Christopher Nolan, 2014]",
+                Arrays.toString(Fon.caption(a)), "captionOk");
+            Files.write(new File(d, "a.txt").toPath(), "Chorvoq\n".getBytes(StandardCharsets.UTF_8));
+            eq("[Chorvoq, ]", Arrays.toString(Fon.caption(a)), "captionOneLine");
+            eq(true, Fon.caption(new File(d, "b.JPG")) == null, "captionMissing");
+            Files.write(new File(d, "a.txt").toPath(), " \n\n".getBytes(StandardCharsets.UTF_8));
+            eq(true, Fon.caption(a) == null, "captionEmpty");
+        } finally {
+            for (File f : d.listFiles()) f.delete();
+            d.delete();
+        }
+        eq(1, Fon.sampleSize(1280, 720, 1280, 720), "ss 1280");
+        eq(2, Fon.sampleSize(3840, 2160, 1280, 720), "ss 3840");
+        eq(2, Fon.sampleSize(5120, 2160, 1280, 720), "ss 5120");
+        eq(2, Fon.sampleSize(4000, 3000, 1280, 720), "ss 4000");
+        eq(1, Fon.sampleSize(640, 360, 1280, 720), "ss 640");
+        eq(4, Fon.sampleSize(7680, 4320, 1280, 720), "ss 7680");
+    }
+
     public static void main(String[] args) throws Exception {
         namozYear();
         uzText();
+        fon();
         System.out.println("Check: OK");
     }
 }
