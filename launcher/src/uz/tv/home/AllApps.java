@@ -15,7 +15,6 @@ import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -75,14 +74,7 @@ public class AllApps extends Activity {
         g.setSelector(new android.graphics.drawable.ColorDrawable(0x33FFFFFF));
         g.setAdapter(new Adapter(this, items));
         g.setOnItemClickListener((p, v, i, id) -> {
-            ResolveInfo r = items.get(i);
-            Intent in = pm.getLeanbackLaunchIntentForPackage(r.activityInfo.packageName);
-            if (in == null) in = pm.getLaunchIntentForPackage(r.activityInfo.packageName);
-            try {
-                startActivity(in);
-            } catch (RuntimeException e) {
-                Toast.makeText(this, "Ilova topilmadi", Toast.LENGTH_SHORT).show();
-            }
+            Home.launchPkg(this, items.get(i).activityInfo.packageName);
         });
         g.setBackgroundColor(0xFF0B0D12);
         setContentView(g);

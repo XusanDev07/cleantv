@@ -52,8 +52,6 @@ public class Home extends Activity implements Runnable {
     final Runnable hideRow = () -> hideRow(true);
     static final int SLIDE = 250, SHIFT = 140, AUTOHIDE = 10000;
     static final String[] NAMES = {"YouTube", "Brauzer", "Telegram", "PDF", "Televizor", "Sozlamalar", "Barchasi"};
-    static final String[] PKGS = {"com.google.android.youtube.tv", "com.android.chrome", "com.android.chrome",
-            "uz.tv.pdf", "com.hisilicon.tvui", "com.android.tv.settings", null};
     static final int[] ICONS = {R.drawable.ic_youtube, R.drawable.ic_brauzer, R.drawable.ic_telegram,
             R.drawable.ic_pdf, R.drawable.ic_tv, R.drawable.ic_sozlamalar, R.drawable.ic_barchasi};
     int idx = 0;
@@ -165,17 +163,33 @@ public class Home extends Activity implements Runnable {
     }
 
     void open(int n) {
-        if (PKGS[n] == null) {
-            startActivity(new Intent(this, AllApps.class));
-            return;
+        switch (n) {
+            case 0: launchPkg(this, "com.google.android.youtube.tv"); break;
+            case 1: launchPkg(this, "com.android.chrome"); break;
+            case 2: launch(this, new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://web.telegram.org/a/"))
+                    .setPackage("com.android.chrome").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); break;
+            case 3: launchPkg(this, "uz.tv.pdf"); break;
+            // Televizor: antenna/HDMI is reachable only through Zeasn (SOURCE key); tvui needs a signature permission
+            case 4: launch(this, new Intent(Intent.ACTION_MAIN).setClassName("com.zeasn.launcher", "com.zeasn.launcher.ui.MainActivity")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); break;
+            case 5: launchPkg(this, "com.android.tv.settings"); break;
+            default: startActivity(new Intent(this, AllApps.class));
         }
-        Intent in = n == 2 ? new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://web.telegram.org/a/")).setPackage(PKGS[n])
-                : getPackageManager().getLeanbackLaunchIntentForPackage(PKGS[n]);
-        if (in == null) in = getPackageManager().getLaunchIntentForPackage(PKGS[n]);
+    }
+
+    static void launchPkg(Activity a, String pkg) {
+        Intent in = a.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
+        if (in == null) in = a.getPackageManager().getLaunchIntentForPackage(pkg);
+        launch(a, in);
+    }
+
+    static void launch(Activity a, Intent in) {
         try {
-            startActivity(in);
-        } catch (RuntimeException e) { // null intent or not installed
-            Toast.makeText(this, "Ilova topilmadi", Toast.LENGTH_SHORT).show();
+            if (in == null) throw new IllegalStateException("no launch intent");
+            a.startActivity(in);
+        } catch (RuntimeException e) { // not installed, or not allowed
+            Log.w("uz.tv.home", "launch failed: " + in, e);
+            Toast.makeText(a, "Ilova topilmadi", Toast.LENGTH_SHORT).show();
         }
     }
 
