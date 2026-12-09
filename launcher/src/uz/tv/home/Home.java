@@ -175,9 +175,18 @@ public class Home extends Activity implements Runnable {
             case 2: launch(this, new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://web.telegram.org/a/"))
                     .setPackage("com.android.chrome").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); break;
             case 3: launchPkg(this, "uz.tv.pdf"); break;
-            // Televizor: antenna/HDMI is reachable only through Zeasn (SOURCE key); tvui needs a signature permission
-            case 4: launch(this, new Intent(Intent.ACTION_MAIN).setClassName("com.zeasn.launcher", "com.zeasn.launcher.ui.MainActivity")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); break;
+            // Televizor: tvui needs a signature permission. Hikeen's exported HotkeyService (system uid)
+            // shows the source menu over any app, focused on the last source; OK there starts tvui.
+            // (Zeasn's own auto-open needs persist.sys.isTV, which HOME clears.) Zeasn is the fallback.
+            case 4:
+                try {
+                    if (startService(new Intent().setClassName("com.hikeen.tvsettings", "com.hikeen.tvsettings.menu.HotkeyService")
+                            .putExtra("keyevent_keycode", KEYCODE_SOURCE).putExtra("keyevent_keystate", 1)) != null) break;
+                } catch (RuntimeException e) {
+                    Log.w("uz.tv.home", "source menu failed", e);
+                }
+                launch(this, new Intent(Intent.ACTION_MAIN).setClassName("com.zeasn.launcher", "com.zeasn.launcher.ui.MainActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); break;
             case 5: launchPkg(this, "com.android.tv.settings"); break;
             default: startActivity(new Intent(this, AllApps.class));
         }
