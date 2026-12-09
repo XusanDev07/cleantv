@@ -9,7 +9,7 @@ java -cp out/test Check test
 BT=$HOME/Android/Sdk/build-tools/34.0.0
 JAR=$HOME/Android/Sdk/platforms/android-34/android.jar
 # Keep key.jks: a new key cannot update the installed launcher.
-BACKUP=/home/xusandev/tv-maintenance/keys/uz.tv.home-key.jks
+BACKUP=../keys/uz.tv.home-key.jks
 if [ ! -f key.jks ] && [ -f "$BACKUP" ]; then
   echo "key.jks missing: restore it from $BACKUP" >&2
   exit 1
