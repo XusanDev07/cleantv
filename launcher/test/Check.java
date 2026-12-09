@@ -113,6 +113,10 @@ public class Check {
         eq(20 * m, used(new long[]{10 * m, 20 * m, 30 * m, 40 * m}, new int[]{R, P, UP, R}, 50 * m), "after reboot");
         // YouTube: ShellActivity hands over to MainActivity; Shell's STOPPED comes after Main's RESUMED.
         eq(5 * m, used(new long[]{0, 0, 0, m / 60, 5 * m}, new int[]{R, P, R, S, P}, 90 * m), "stop of the previous activity");
+        eq(135 * m, Vaqt.bonusAfterEarn(0, 155 * m, 30 * m, 10 * m), "over limit before earning: counts from now");
+        eq(10 * m, Vaqt.bonusAfterEarn(0, 30 * m, 30 * m, 10 * m), "exactly at limit");
+        eq(30 * m, Vaqt.bonusAfterEarn(10 * m, 20 * m, 30 * m, 20 * m), "earned early, unused");
+        eq(50 * m, Vaqt.bonusAfterEarn(40 * m, 60 * m, 30 * m, 10 * m), "second set");
     }
 
     static void kasr() {

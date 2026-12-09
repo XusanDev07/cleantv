@@ -35,4 +35,4 @@ apk() {
 }
 S=src/uz/tv/home
 apk home.apk AndroidManifest.xml res $S/Namoz.java $S/Uz.java $S/Fon.java $S/Home.java $S/AllApps.java
-apk qorovul.apk qorovul/AndroidManifest.xml qorovul/res $S/Vaqt.java $S/Qorovul.java
+apk qorovul.apk qorovul/AndroidManifest.xml qorovul/res $S/Vaqt.java $S/Qorovul.java $S/Bonus.java

@@ -20,4 +20,9 @@ public final class Vaqt {
         }
         return start >= 0 ? sum + now - start : sum;
     }
+
+    /** Bonus after earning add ms: time already used past the allowance is forgiven, so the new minutes count from now. */
+    public static long bonusAfterEarn(long bonus, long used, long limit, long add) {
+        return Math.max(bonus, used - limit) + add;
+    }
 }

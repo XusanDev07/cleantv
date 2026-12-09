@@ -15,5 +15,7 @@
       <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
       <meta-data android:name="android.accessibilityservice" android:resource="@xml/qorovul"/>
     </service>
+    <!-- Minutes earned in uz.tv.home/.Masala: call("earn"), callers must share our signing key (Bonus.java). -->
+    <provider android:name="uz.tv.home.Bonus" android:authorities="com.android.qorovul" android:exported="true"/>
   </application>
 </manifest>
