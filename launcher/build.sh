@@ -2,7 +2,7 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p out/test
-javac --release 8 -encoding UTF-8 -Xlint:-options -d out/test src/uz/tv/home/Namoz.java src/uz/tv/home/Uz.java src/uz/tv/home/Fon.java src/uz/tv/home/Vaqt.java test/Check.java
+javac --release 8 -encoding UTF-8 -Xlint:-options -d out/test src/uz/tv/home/Namoz.java src/uz/tv/home/Uz.java src/uz/tv/home/Fon.java src/uz/tv/home/Vaqt.java src/uz/tv/home/Kasr.java test/Check.java
 java -cp out/test Check test
 
 # APKs

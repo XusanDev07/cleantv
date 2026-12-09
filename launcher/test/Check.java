@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Arrays;
 import uz.tv.home.Fon;
+import uz.tv.home.Kasr;
 import uz.tv.home.Namoz;
 import uz.tv.home.Uz;
 import uz.tv.home.Vaqt;
@@ -109,11 +110,42 @@ public class Check {
         eq(5 * m, used(new long[]{0, 0, 0, m / 60, 5 * m}, new int[]{R, P, R, S, P}, 90 * m), "stop of the previous activity");
     }
 
+    static void kasr() {
+        eq(true, Kasr.same("1/2", "2/4"), "equiv fraction");
+        eq(true, Kasr.same("0,5", "1/2"), "decimal = fraction");
+        eq(true, Kasr.same("1 3/4", "7/4"), "mixed = improper");
+        eq(true, Kasr.same("1,75", "1 3/4"), "decimal = mixed");
+        eq(true, Kasr.same("007", "7"), "leading zeros");
+        eq(true, Kasr.same("9999999999", "9999999999"), "10 digits");
+        eq(false, Kasr.same("0,33", "1/3"), "no rounding");
+        for (String bad : new String[]{"", "3/", "/3", "3/0", "1,", ",5", "1 2", "1 2/", "1/2/3", "1,2,3", "a"})
+            eq(true, Kasr.parse(bad) == null, "bad: '" + bad + "'");
+        eq("3/", Kasr.type("3", '/'), "slash after digits");
+        eq("", Kasr.type("", '/'), "slash needs digits");
+        eq("3/", Kasr.type("3/", '/'), "one slash");
+        eq("2 ", Kasr.type("2", ' '), "mixed after whole");
+        eq("2 3/", Kasr.type("2 3", '/'), "mixed fraction");
+        eq("2 3/4", Kasr.type("2 3/4", ' '), "one space");
+        eq("2,5", Kasr.type("2,5", '/'), "no slash in decimal");
+        eq("2/3", Kasr.type("2/3", ','), "no comma in fraction");
+        eq("2 3", Kasr.type("2 3", ','), "no comma in mixed");
+        eq("1,", Kasr.type("1", ','), "comma");
+        eq("", Kasr.type("", ','), "comma needs digits");
+        eq("5", Kasr.type("0", '5'), "lone zero replaced");
+        eq("2 3", Kasr.type("2 3/", '<'), "backspace");
+        eq("", Kasr.type("", '<'), "backspace empty");
+        eq("123456789012345", Kasr.type("123456789012345", '6'), "max 15");
+        eq("1 234 567 890", Kasr.group("1234567890"), "group");
+        eq("12 345,678", Kasr.group("12345,678"), "group decimal");
+        eq("999", Kasr.group("999"), "short");
+    }
+
     public static void main(String[] args) throws Exception {
         namozYear();
         uzText();
         fon();
         vaqt();
+        kasr();
         System.out.println("Check: OK");
     }
 }
