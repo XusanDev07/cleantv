@@ -18,8 +18,8 @@ import java.util.Calendar;
  */
 public class Qorovul extends AccessibilityService {
     static final String YT = "com.google.android.youtube.tv";
-    static final long LIMIT = 105 * 60_000L; // kuniga 1 soat 45 daqiqa; o'zgartirish: shu son, keyin build.sh + deploy.sh
-    static final int START = 20261210; // limit works from this day (yyyymmdd); before it, YouTube is not limited
+    static final long LIMIT = 30 * 60_000L; // kuniga 30 daqiqa; o'zgartirish: shu son, keyin build.sh + deploy.sh
+    static final int START = 20261209; // limit works from this day (yyyymmdd); before it, YouTube is not limited
 
     final Handler h = new Handler(Looper.getMainLooper());
     final Runnable later = () -> check(false);
