@@ -36,6 +36,7 @@ public class Masala extends Activity {
     static final int BG = 0xFF0B0D12, CARD = 0xFF161A22, BTN = 0xFF232936, GREY = 0xFF8B949E;
     static final int[] CHIP = {0xFF2EA0A0, 0xFFD29922, 0xFF8957E5};
     static final String[] LEVEL = {"Oson", "O'rta", "Qiyin"};
+    static final int TEXT_W = 660; // card text column: clear of the keypad, which opens on the right
     static final String[] KEYS = {"1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "/", "1½", "⌫", "Tayyor"};
 
     FrameLayout root;
@@ -47,7 +48,7 @@ public class Masala extends Activity {
     Javob[] fields;
     TextView[] hintBtn, hintText;
     View[] cards;
-    TextView reward, msg;
+    TextView reward, progress, msg;
     ScrollView scroll;
     LinearLayout col;
     FrameLayout keypad;
@@ -92,20 +93,32 @@ public class Masala extends Activity {
         load();
         set = null;
         LinearLayout v = column();
-        v.addView(label("Bugungi YouTube vaqti tugadi", 40, Color.WHITE));
+        v.addView(label("Bugungi YouTube vaqti tugadi", 44, Color.WHITE), gap(0)); // gap: wrap width, so the column centres it
         int left = Toplam.pick(all, solved, pending, new Random());
         if (left < 0) {
-            v.addView(label("Hamma to'plamlar ishlandi! Yangilari qo'shilishini kuting.", 26, Color.WHITE), gap(24));
+            v.addView(label("Hamma to'plamlar ishlandi! Yangilari qo'shilishini kuting.", 28, Color.WHITE), gap(28));
             show(v, null);
             return;
         }
-        v.addView(label("Masala va misollarni ishlab, qo'shimcha daqiqa oling!", 26, Color.WHITE), gap(24));
-        v.addView(label("Oson: 5 ta topshiriq, +10 daqiqa · O'rta: 10 ta, +20 daqiqa · Qiyin: 5 ta, +40 daqiqa", 22, GREY), gap(24));
-        v.addView(label("Ishlangan to'plamlar: " + solved.size() + " / " + all.size(), 22, GREY), gap(12));
-        boolean resume = left == pending;
-        TextView go = button(resume ? "Davom ettirish" : "Boshlash", 28);
+        v.addView(label("Masala va misollarni ishlab, qo'shimcha daqiqa oling!", 28, Color.WHITE), gap(16));
+        LinearLayout levels = new LinearLayout(this);
+        for (int l = 0; l < 3; l++) {
+            LinearLayout c = new LinearLayout(this);
+            c.setOrientation(LinearLayout.VERTICAL);
+            c.setGravity(Gravity.CENTER);
+            c.setPadding(20, 22, 20, 22);
+            c.setBackground(round(CARD, 16));
+            c.addView(chip(LEVEL[l], l), gap(0));
+            c.addView(label(Toplam.SONI[l] + " ta topshiriq", 24, Color.WHITE), gap(16));
+            c.addView(bold(label("+" + Toplam.MIN[l] + " daqiqa", 36, Color.WHITE)), gap(4));
+            c.addView(label("Maslahat: -" + Toplam.cost(l) + " daqiqa", 18, GREY), gap(6));
+            levels.addView(c, margins(new LinearLayout.LayoutParams(280, -2), l > 0 ? 24 : 0, 0));
+        }
+        v.addView(levels, gap(40));
+        v.addView(label("To'plam tasodifan tanlanadi. Ishlangan to'plamlar: " + solved.size() + " / " + all.size(), 20, GREY), gap(32));
+        TextView go = button(left == pending ? "Davom ettirish" : "Boshlash", 30);
         go.setOnClickListener(x -> start());
-        v.addView(go, gap(48));
+        v.addView(go, gap(28));
         show(v, go);
     }
 
@@ -135,54 +148,71 @@ public class Masala extends Activity {
         hintBtn = new TextView[n];
         hintText = new TextView[n];
         cards = new View[n];
-        col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(80, 36, 80, 36);
 
+        // Header stays on screen: level, progress, minutes.
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView chip = label(LEVEL[set.level], 24, Color.WHITE);
-        chip.setPadding(16, 4, 16, 4);
-        chip.setBackground(round(CHIP[set.level], 8));
-        head.addView(chip);
-        reward = label("", 28, Color.WHITE);
-        head.addView(reward, margins(new LinearLayout.LayoutParams(-2, -2), 16, 0));
-        col.addView(head);
-        updateReward();
+        head.setPadding(80, 18, 80, 14);
+        head.addView(chip(LEVEL[set.level] + " to'plam", set.level));
+        head.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        progress = label("", 24, GREY);
+        head.addView(progress);
+        reward = bold(label("", 32, Color.WHITE));
+        head.addView(reward, margins(new LinearLayout.LayoutParams(-2, -2), 40, 0));
 
-        for (int i = 0; i < n; i++) col.addView(card(i), gap(20));
-        TextView check = button("Tekshirish", 28);
+        col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(80, 4, 80, 36);
+        for (int i = 0; i < n; i++) col.addView(card(i), margins(new LinearLayout.LayoutParams(-1, -2), 0, i > 0 ? 20 : 0));
+        TextView check = button("Tekshirish", 30);
         check.setOnClickListener(x -> check());
         LinearLayout.LayoutParams lp = gap(28);
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         col.addView(check, lp);
+        updateReward();
 
         scroll = new ScrollView(this);
         scroll.addView(col);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
+        page.addView(head, new LinearLayout.LayoutParams(-1, -2));
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         msg = label("", 24, Color.WHITE);
         msg.setGravity(Gravity.CENTER);
         msg.setPadding(24, 14, 24, 14);
-        msg.setBackgroundColor(CARD);
+        msg.setBackgroundColor(BTN);
         msg.setVisibility(View.GONE);
         page.addView(msg, new LinearLayout.LayoutParams(-1, -2));
         View first = firstOpen();
         show(page, first != null ? first : check);
     }
 
+    /** Text, answer and hint on the left (narrow enough to stay visible beside the keypad), the drawing on the right. */
     View card(int i) {
         Toplam.Topshiriq t = set.tasks.get(i);
         LinearLayout c = new LinearLayout(this);
-        c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(28, 20, 28, 24);
         c.setBackground(round(CARD, 16));
         cards[i] = c;
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        c.addView(left, new LinearLayout.LayoutParams(0, -2, 1));
+
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
         String type = t.type.equals("misol") ? "Misol" : t.type.equals("masala") ? "Masala" : "Geometriya";
-        c.addView(label((i + 1) + ". " + type, 18, CHIP[set.level]));
-        c.addView(label(t.text, 24, Color.WHITE), gap(8));
-        if (!t.figs.isEmpty()) c.addView(new Shakl(this, t.figs), margins(new LinearLayout.LayoutParams(360, 240), 0, 8));
+        top.addView(bold(label((i + 1) + ". " + type, 22, CHIP[set.level])));
+        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        TextView h = button("Maslahat (-" + Toplam.cost(set.level) + " daqiqa)", 20);
+        h.setPadding(20, 8, 20, 8);
+        h.setOnClickListener(x -> openHint(i));
+        hintBtn[i] = h;
+        top.addView(h);
+        left.addView(top, new LinearLayout.LayoutParams(-1, -2)); // hint button at the card's right edge (or beside the drawing)
+
+        TextView q = label(t.text, 26, Color.WHITE);
+        q.setLineSpacing(4, 1);
+        left.addView(q, margins(new LinearLayout.LayoutParams(TEXT_W, -2), 0, 10));
 
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -191,19 +221,19 @@ public class Masala extends Activity {
         f.set(ans[i], (ok >> i & 1) != 0 ? Javob.TOGRI : Javob.ODDIY);
         f.setOnClickListener(x -> openKeypad(f));
         f.setOnFocusChangeListener((x, has) -> { if (has) scrollTo(c); });
-        row.addView(f, new LinearLayout.LayoutParams(420, 96));
-        if (!t.unit.isEmpty()) row.addView(label(t.unit, 24, Color.WHITE), margins(new LinearLayout.LayoutParams(-2, -2), 16, 0));
-        View space = new View(this);
-        row.addView(space, new LinearLayout.LayoutParams(0, 1, 1));
-        TextView h = button("Maslahat (-" + Toplam.cost(set.level) + " daqiqa)", 20);
-        h.setOnClickListener(x -> openHint(i));
-        hintBtn[i] = h;
-        row.addView(h);
-        c.addView(row, gap(14));
+        row.addView(f, new LinearLayout.LayoutParams(380, 96));
+        if (!t.unit.isEmpty()) row.addView(label(t.unit, 26, Color.WHITE), margins(new LinearLayout.LayoutParams(-2, -2), 16, 0));
+        left.addView(row, gap(16));
 
-        TextView ht = label("Maslahat: " + t.hint, 20, 0xFFC9D1D9);
+        TextView ht = label("Maslahat: " + t.hint, 22, 0xFFC9D1D9);
+        ht.setLineSpacing(3, 1);
         hintText[i] = ht;
-        c.addView(ht, gap(12));
+        left.addView(ht, margins(new LinearLayout.LayoutParams(TEXT_W, -2), 0, 14));
+        if (!t.figs.isEmpty()) {
+            LinearLayout.LayoutParams fp = margins(new LinearLayout.LayoutParams(380, 260), 24, 0);
+            fp.gravity = Gravity.CENTER_VERTICAL;
+            c.addView(new Shakl(this, t.figs), fp);
+        }
         refresh(i);
         return c;
     }
@@ -217,7 +247,8 @@ public class Masala extends Activity {
     }
 
     void updateReward() {
-        reward.setText("to'plam · +" + Toplam.reward(set.level, Integer.bitCount(hints)) + " daqiqa");
+        reward.setText("+" + Toplam.reward(set.level, Integer.bitCount(hints)) + " daqiqa");
+        progress.setText("To'g'ri: " + Integer.bitCount(ok) + " / " + set.tasks.size());
     }
 
     void openHint(int i) {
@@ -254,6 +285,7 @@ public class Masala extends Activity {
             refresh(i);
         }
         prefs().edit().putInt("ok", ok).putString("answers", String.join("\n", ans)).commit();
+        updateReward();
         if (wrong > 0) {
             play(R.raw.lose);
             say(wrong + " ta javob xato. Qizil ramkadagilarni qayta ishlab ko'ring.");
@@ -284,10 +316,15 @@ public class Masala extends Activity {
 
     void result(int min) {
         LinearLayout v = column();
-        v.addView(label("Barakalla! Hammasi to'g'ri!", 44, Javob.GREEN));
-        v.addView(label(min > 0 ? "+" + min + " daqiqa YouTube vaqti qo'shildi" : "To'plam ishlandi, lekin maslahatlar butun vaqtni oldi.", 28, Color.WHITE), gap(24));
+        v.addView(label("Barakalla! Hammasi to'g'ri!", 44, Javob.GREEN), gap(0));
+        if (min > 0) {
+            v.addView(bold(label("+" + min + " daqiqa", 72, Color.WHITE)), gap(24));
+            v.addView(label("YouTube vaqti qo'shildi", 28, Color.WHITE), gap(0));
+        } else {
+            v.addView(label("To'plam ishlandi, lekin maslahatlar butun vaqtni oldi.", 28, Color.WHITE), gap(28));
+        }
         LinearLayout row = new LinearLayout(this);
-        TextView yt = button("YouTube'ni ochish", 26), more = button("Yana to'plam ishlash", 26);
+        TextView yt = button("YouTube'ni ochish", 28), more = button("Yana to'plam ishlash", 28);
         yt.setOnClickListener(x -> {
             Home.launchPkg(this, "com.google.android.youtube.tv");
             finish();
@@ -295,7 +332,8 @@ public class Masala extends Activity {
         more.setOnClickListener(x -> start());
         row.addView(yt);
         row.addView(more, margins(new LinearLayout.LayoutParams(-2, -2), 24, 0));
-        v.addView(row, gap(48));
+        v.addView(row, gap(44));
+        v.addView(label("Ishlangan to'plamlar: " + solved.size() + " / " + all.size(), 20, GREY), gap(28));
         show(v, yt);
     }
 
@@ -305,14 +343,14 @@ public class Masala extends Activity {
         shown = new Javob(this, f.index, false);
         shown.set(ans[f.index], Javob.ODDIY);
         keypad = new FrameLayout(this);
-        keypad.setBackgroundColor(0xCC000000);
+        keypad.setBackgroundColor(0x66000000); // light: the question on the left stays readable
         keypad.setClickable(true);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(28, 24, 28, 28);
         panel.setBackground(round(CARD, 16));
-        panel.addView(label((f.index + 1) + "-javob", 24, Color.WHITE));
-        panel.addView(shown, margins(new LinearLayout.LayoutParams(420, 96), 0, 12));
+        panel.addView(bold(label((f.index + 1) + "-javob", 24, Color.WHITE)));
+        panel.addView(shown, margins(new LinearLayout.LayoutParams(-1, 90), 0, 12));
         View first = null;
         for (int r = 0; r < 5; r++) {
             LinearLayout row = new LinearLayout(this);
@@ -320,16 +358,19 @@ public class Masala extends Activity {
                 String key = KEYS[r * 3 + k];
                 TextView b = button(key, 28);
                 b.setGravity(Gravity.CENTER);
+                b.setPadding(0, 8, 0, 8);
                 b.setOnClickListener(x -> {
                     if (key.equals("Tayyor")) closeKeypad(true);
                     else type(key.equals("1½") ? ' ' : key.equals("⌫") ? '<' : key.charAt(0));
                 });
-                row.addView(b, margins(new LinearLayout.LayoutParams(132, 64), k > 0 ? 12 : 0, 0));
+                row.addView(b, margins(new LinearLayout.LayoutParams(124, 60), k > 0 ? 10 : 0, 0));
                 if (first == null) first = b;
             }
-            panel.addView(row, gap(12));
+            panel.addView(row, gap(10));
         }
-        keypad.addView(panel, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        FrameLayout.LayoutParams kp = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.CENTER_VERTICAL);
+        kp.rightMargin = 48;
+        keypad.addView(panel, kp);
         ((ViewGroup) root.getChildAt(0)).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS); // D-pad stays on the keypad
         root.addView(keypad);
         first.requestFocus();
@@ -410,7 +451,7 @@ public class Masala extends Activity {
     }
 
     void scrollTo(View card) {
-        scroll.post(() -> scroll.smoothScrollTo(0, Math.max(0, card.getTop() - 24)));
+        scroll.post(() -> scroll.smoothScrollTo(0, card == cards[0] ? 0 : card.getTop() - 24)); // first card: keep the header
     }
 
     void show(View v, View focus) {
@@ -439,6 +480,18 @@ public class Masala extends Activity {
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px);
         t.setTextColor(color);
+        return t;
+    }
+
+    TextView chip(String s, int level) {
+        TextView t = bold(label(s, 24, Color.WHITE));
+        t.setPadding(16, 4, 16, 6);
+        t.setBackground(round(CHIP[level], 8));
+        return t;
+    }
+
+    static TextView bold(TextView t) {
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         return t;
     }
 

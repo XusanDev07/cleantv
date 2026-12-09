@@ -36,7 +36,7 @@ public class Javob extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        float w = getWidth(), h = getHeight(), sw = state != ODDIY || isFocused() ? 4 : 2;
+        float w = getWidth(), h = getHeight(), sw = isFocused() ? (state != ODDIY ? 7 : 4) : state != ODDIY ? 4 : 2; // focus on a red box: thicker
         c.drawRoundRect(sw / 2, sw / 2, w - sw / 2, h - sw / 2, 12, 12, fill);
         line.setStrokeWidth(sw);
         line.setColor(state == TOGRI ? GREEN : state == XATO ? RED : isFocused() ? 0xFFFFFFFF : 0xFF3A4150);
@@ -45,7 +45,8 @@ public class Javob extends View {
         float x = 20, mid = h / 2;
         int sp = s.indexOf(' ');
         if (s.isEmpty() || (sp < 0 && s.indexOf('/') < 0)) {
-            draw(c, s.isEmpty() ? "?" : Kasr.group(s), x, mid + 12, 34);
+            String g = s.isEmpty() ? "?" : Kasr.group(s);
+            draw(c, g, x, mid + 12, Math.min(34, 34 * (w - 2 * x) / width(g, 34))); // 15 digits still fit
             return;
         }
         if (sp >= 0) x += draw(c, s.substring(0, sp), x, mid + 12, 34) + 10;

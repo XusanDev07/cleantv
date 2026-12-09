@@ -24,7 +24,7 @@ public class Shakl extends View {
         edge.setStyle(Paint.Style.STROKE);
         edge.setStrokeWidth(3);
         edge.setColor(0xFFFFFFFF);
-        text.setTextSize(18);
+        text.setTextSize(21);
         text.setColor(0xFFC9D1D9);
         text.setTextAlign(Paint.Align.CENTER);
     }
@@ -56,6 +56,7 @@ public class Shakl extends View {
                 else path.lineTo(x[i], y[i]);
             }
             path.close();
+            fill.setAlpha(new int[]{0x40, 0x66, 0x2A}[f % 3]); // a box drawn as 3 faces reads as 3D
             c.drawPath(path, fill);
             c.drawPath(path, edge);
             String[] l = labels.get(f);
