@@ -17,5 +17,8 @@
       </intent-filter>
     </activity>
     <activity android:name=".AllApps" android:exported="false"/>
+    <!-- Opened by com.android.qorovul when today's YouTube time is up. Own task: HOME (singleTask .Home) would close it otherwise. -->
+    <activity android:name=".Masala" android:exported="true" android:launchMode="singleTask"
+        android:taskAffinity="uz.tv.home.masala" android:excludeFromRecents="true"/>
   </application>
 </manifest>

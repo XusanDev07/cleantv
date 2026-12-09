@@ -34,5 +34,5 @@ apk() {
   ls -l "$out"
 }
 S=src/uz/tv/home
-apk home.apk AndroidManifest.xml res $S/Namoz.java $S/Uz.java $S/Fon.java $S/Home.java $S/AllApps.java
+apk home.apk AndroidManifest.xml res $S/Namoz.java $S/Uz.java $S/Fon.java $S/Home.java $S/AllApps.java $S/Kasr.java $S/Toplam.java $S/Javob.java $S/Shakl.java $S/Masala.java
 apk qorovul.apk qorovul/AndroidManifest.xml qorovul/res $S/Vaqt.java $S/Qorovul.java $S/Bonus.java
