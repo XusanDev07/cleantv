@@ -351,7 +351,7 @@ public class Check {
         kasr();
         toplam();
         if (Files.exists(Paths.get("res/raw/masala.txt"))) {
-            List<String> e = errors(read("res/raw/masala.txt"), false);
+            List<String> e = errors(read("res/raw/masala.txt"), true);
             if (!e.isEmpty()) throw new AssertionError("res/raw/masala.txt:\n" + String.join("\n", e));
         }
         System.out.println("Check: OK");
