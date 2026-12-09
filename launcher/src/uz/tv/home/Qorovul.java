@@ -14,7 +14,7 @@ import java.util.Calendar;
 /**
  * Daily YouTube limit for the kids. res/xml/qorovul.xml limits events to YouTube window changes;
  * today's screen time comes from the system usage log (appop GET_USAGE_STATS, set by deploy.sh).
- * Lives in its own package uz.tv.qorovul (see qorovul/AndroidManifest.xml). At the limit it presses HOME, which closes YouTube. youtube.com in Chrome is blocked separately (deploy.sh).
+ * Lives in its own package com.android.qorovul, process com.hisilicon.explorer (see qorovul/AndroidManifest.xml). At the limit it presses HOME, which closes YouTube. youtube.com in Chrome is blocked separately (deploy.sh).
  */
 public class Qorovul extends AccessibilityService {
     static final String YT = "com.google.android.youtube.tv";

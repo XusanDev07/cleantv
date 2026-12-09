@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Separate package with no activity: the vendor's HikeenPropertyInject force-stops the previous foreground app
-     (our launcher included) when YouTube/TV opens, and a force-stop also switches its accessibility service off. -->
+     (our launcher included) when YouTube/TV opens, and a force-stop also switches its accessibility service off.
+     Both names below are chosen for the vendor memory cleaner com.hisilicon.rmservice, which force-stops apps too:
+     - package com.android.*: FeatureClearapp.killApk (standby) skips any package whose name contains "com.android";
+     - process com.hisilicon.explorer: RamUtils.killProcess (low RAM) skips the process names in
+       /vendor/etc/hi_lowram_config.xml KillWhiteList; that app is not installed on this TV. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="uz.tv.qorovul" android:versionCode="1" android:versionName="1.0">
+    package="com.android.qorovul" android:versionCode="1" android:versionName="1.0">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="29"/>
   <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
-  <application android:label="YouTube vaqt chegarasi" android:icon="@android:drawable/ic_lock_idle_alarm">
+  <application android:process="com.hisilicon.explorer" android:label="YouTube vaqt chegarasi" android:icon="@android:drawable/ic_lock_idle_alarm">
     <service android:name="uz.tv.home.Qorovul" android:label="YouTube vaqt chegarasi" android:exported="true"
         android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
       <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>

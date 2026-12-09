@@ -14,14 +14,13 @@ $ADB shell pm disable-user --user 0 com.zeasn.launcher
 $ADB shell pm disable-user --user 0 zeasn.open.technical.tv.store
 # YouTube limit: qorovul.apk (own package, see qorovul/AndroidManifest.xml) needs usage log access and its
 # accessibility service on. com.hisilicon.rmservice re-adds its own entries to this list at every boot but keeps ours.
+# Its old package uz.tv.qorovul (before 2026-12-09) is replaced by com.android.qorovul.
+$ADB shell pm uninstall uz.tv.qorovul || true
 $ADB install -r qorovul.apk
-$ADB shell appops set uz.tv.qorovul GET_USAGE_STATS allow
-A11Y=$($ADB shell settings get secure enabled_accessibility_services | tr -d '\r')
-case "$A11Y" in
-  *uz.tv.qorovul/*) ;;
-  null|"") $ADB shell settings put secure enabled_accessibility_services uz.tv.qorovul/uz.tv.home.Qorovul ;;
-  *) $ADB shell settings put secure enabled_accessibility_services "$A11Y:uz.tv.qorovul/uz.tv.home.Qorovul" ;;
-esac
+$ADB shell appops set com.android.qorovul GET_USAGE_STATS allow
+Q=com.android.qorovul/uz.tv.home.Qorovul
+A11Y=$($ADB shell settings get secure enabled_accessibility_services | tr -d '\r' | tr ':' '\n' | grep -v -e '^uz.tv.qorovul/' -e "^$Q\$" -e '^null$' | paste -sd:)
+$ADB shell settings put secure enabled_accessibility_services "${A11Y:+$A11Y:}$Q"
 # Chrome: youtube.com never resolves, so YouTube is only in the app (with the limit). Chrome on this userdebug
 # build reads /data/local/tmp/chrome-command-line at start; Telegram Web and other sites are not affected.
 $ADB shell 'echo "_ --host-resolver-rules=\"MAP youtube.com ~NOTFOUND, MAP *.youtube.com ~NOTFOUND, MAP youtu.be ~NOTFOUND\"" > /data/local/tmp/chrome-command-line && chmod 644 /data/local/tmp/chrome-command-line'
@@ -31,4 +30,4 @@ $ADB shell input keyevent KEYCODE_HOME
 # pm enable com.zeasn.launcher
 # pm enable zeasn.open.technical.tv.store
 # cmd package set-home-activity com.zeasn.launcher/.ui.MainActivity
-# YouTube limit off: pm uninstall uz.tv.qorovul; rm /data/local/tmp/chrome-command-line && am force-stop com.android.chrome
+# YouTube limit off: pm uninstall com.android.qorovul; rm /data/local/tmp/chrome-command-line && am force-stop com.android.chrome
