@@ -171,6 +171,9 @@ public class Check {
         eq(true, errors(s, false).toString().contains("61.2"), "calc mismatch caught");
         s.get(1).tasks.get(1).answer = "36000"; s.get(1).tasks.get(1).hint = "Javob 36 000 so'm.";
         eq(true, errors(s, false).toString().contains("61.2"), "hint leak caught");
+        s.get(1).tasks.get(1).hint = "Oxiridan boshlab o'ylang.";
+        s.get(0).tasks.get(1).answer = "0168"; s.get(0).tasks.get(1).calc = "168";
+        eq(true, errors(s, false).toString().contains("1.2: answer '0168' cannot be typed"), "untypeable answer caught");
         eq("[7, 1]", Arrays.toString(eval("(1+2.5)*4/2")), "eval");
         for (String bad : new String[]{"? x\n", "# 5 juda\n", "# 5 oson\n? x\nt misol\n~ 1\n! h\n"})
             try { Toplam.parse(new StringReader(bad)); throw new AssertionError("parsed: " + bad); } catch (IOException e) { }
@@ -264,6 +267,7 @@ public class Check {
                 String at = id + "." + (i + 1) + ": ";
                 BigInteger[] a = Kasr.parse(t.answer);
                 if (a == null) err.add(at + "answer '" + t.answer + "' is not in the answer grammar");
+                else if (!Kasr.clean(t.answer).equals(t.answer)) err.add(at + "answer '" + t.answer + "' cannot be typed on the keypad"); // leading 0, > 15 chars
                 try {
                     BigInteger[] c = eval(t.calc);
                     if (a != null && !Arrays.equals(a, c)) err.add(at + "calc " + t.calc + " = " + c[0] + "/" + c[1] + ", answer " + t.answer);

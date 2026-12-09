@@ -251,6 +251,8 @@ public class Masala extends Activity {
         boolean done = (ok >> i & 1) != 0, open = (hints >> i & 1) != 0;
         fields[i].setFocusable(!done);
         hintBtn[i].setVisibility(done || open ? View.GONE : View.VISIBLE);
+        // A GONE target makes RIGHT fall back to the default search, which finds another card's hint.
+        fields[i].setNextFocusRightId(done || open ? fields[i].getId() : hintBtn[i].getId());
         hintText[i].setVisibility(open ? View.VISIBLE : View.GONE);
     }
 
@@ -305,7 +307,9 @@ public class Masala extends Activity {
             try { // earn first: the set is marked solved only when the minutes are saved
                 Bundle x = new Bundle();
                 x.putInt("min", min);
-                getContentResolver().call(Uri.parse("content://com.android.qorovul"), "earn", null, x);
+                Bundle r = getContentResolver().call(Uri.parse("content://com.android.qorovul"), "earn", null, x);
+                // null: the provider process died mid-call (ContentResolver swallows the RemoteException)
+                if (r == null || !r.containsKey("bonus")) throw new IllegalStateException("earn: no reply");
             } catch (RuntimeException e) {
                 Log.w("uz.tv.home", "earn failed", e);
                 say("Vaqtni qo'shib bo'lmadi. Kattalarga ayting.");
