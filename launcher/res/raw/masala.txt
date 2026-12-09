@@ -430,7 +430,7 @@ t misol
 = 79
 ~ 125*8-64*15+39
 ! Avval ikkala ko'paytirishni bajaring. Keyin chapdan o'ngga qarab ayiring va qo'shing.
-? Hovlidagi uzunligi 36 m bo'lgan to'g'ri yo'lakning bir chetidan boshlab har 3 m da bittadan daraxt o'tqazildi. Yo'lakning ikkala chetida ham daraxt bor. Jami nechta daraxt o'tqazilgan?
+? Hovlidagi uzunligi 36 m bo'lgan to'g'ri yo'lakning bir tomoniga, uning boshidan oxirigacha har 3 m da bittadan daraxt o'tqazildi. Yo'lakning boshida ham, oxirida ham daraxt bor. Jami nechta daraxt o'tqazilgan?
 t masala
 = 13
 ~ 36/3+1
@@ -921,7 +921,7 @@ t masala
 ~ 100000-1.2*65000
 u so'm
 ! 1 kg 200 g ni kilogrammlarda o'nli kasr bilan yozing: 200 g - 1 kg ning qanday qismi?
-? To'y uchun stollar P harfi shaklida qo'yildi. Rasmda ularga yopilgan dasturxon ko'rsatilgan, uning barcha burchaklari to'g'ri. Dasturxonning atrofi bo'ylab tasma tikildi. Necha metr tasma ketgan?
+? To'y uchun stollar rasmdagidek qo'yildi va ularga dasturxon yopildi. Dasturxonning barcha burchaklari to'g'ri. Dasturxonning atrofi bo'ylab tasma tikildi. Necha metr tasma ketgan?
 t geo
 = 32
 ~ 2+3+(8-2-2)+3+2+5+8+5
@@ -1176,7 +1176,7 @@ t geo
 = 28
 ~ 10*2+2*4
 u m²
-f 4,0 6,0 6,4 10,4 10,6 0,6 0,4 4,4 | 2 m;4 m;;2 m;10 m;;;
+f 4,0 6,0 6,4 10,4 10,6 0,6 0,4 4,4 | 2 m;4 m;;2 m;10 m;2 m;;
 ! Shaklni ikkita to'g'ri to'rtburchakka bo'ling: yuqoridagi uzun bo'lak va pastdagi tor bo'lak.
 ? Sonning 35 % i 84 ga teng. Shu sonning 3/8 qismini toping.
 t misol
@@ -1929,7 +1929,7 @@ t masala
 = 15
 ~ (48-48*3/8)/2
 u kg
-! Avval sotilgan asalni toping: 48 ning sakkizdan bir qismi qancha, uchtasi-chi? Keyin qolgan asalni toping.
+! Avval sotilgan asalni toping: 48 ning sakkizdan bir qismi qancha, uchtasi-chi? Sotilgandan keyin qolgan asaldan qo'shnilarga ham berilganini unutmang.
 ? Hisoblang: 3 528 : 14 + 46 · 25 - 1 007
 t misol
 = 395
@@ -3354,7 +3354,7 @@ t masala
 ~ 640*(1+30/60)/600*60
 u daqiqa
 ! Avval shaharlar orasidagi masofani toping. 30 daqiqa soatning qanday qismi?
-? Xaritada to'g'ri chiziqli katta yo'lning bir nuqtasidan ikkita kichik yo'l bir tomonga ajralib chiqib, yoyiq burchakni uchta burchakka bo'ladi. Ikki kichik yo'l orasidagi burchak to'g'ri burchak. Qolgan ikki burchakdan biri ikkinchisidan 2 marta katta. Kattaroq burchak necha gradus?
+? Xaritada to'g'ri chiziqli katta yo'lning bir nuqtasidan ikkita kichik yo'l bir tomonga ajralib chiqib, yoyiq burchakni uchta burchakka bo'ladi. Ikki kichik yo'l orasidagi burchak to'g'ri burchak. Qolgan ikki burchakdan biri ikkinchisidan 2 marta katta. Shu ikki burchakdan kattasi necha gradus?
 t geo
 = 60
 ~ (180-90)/3*2
@@ -3459,7 +3459,7 @@ u so'm
 t misol
 = 162
 ~ 27*100/30+27/3*8
-! Har bir sonni alohida toping. 27 a sonning necha foizi va b sonning necha sakkizdan bir qismi?
+! Har bir sonni alohida toping. a ning 30% i 27 bo'lsa, uning 10% i qancha? b ning 1/8 qismi-chi?
 ? Qirrasi 6 sm bo'lgan kubning bir yog'i o'rtasiga qirrasi 3 sm bo'lgan kub yelimlandi. Hosil bo'lgan jismning sirti necha sm²?
 t geo
 = 252
@@ -4235,7 +4235,7 @@ t masala
 ~ (((56+8)/2+8)/2+8)/2
 u ta
 ! Oxiridan boshlang: oxirgi eshikda 8 ta tanga to'lanmaganida nechta tanga bo'lardi? 2 marta ko'payishning teskarisi qaysi amal?
-? Kamola sayyoralar haqidagi kitobning 3/8 qismini o'qidi. Agar u yana 90 bet o'qisa, kitobning 5/8 qismi o'qilgan bo'ladi. Kitobning hali o'qilmagan qismida necha bet bor?
+? Kamola sayyoralar haqidagi kitobning 3/8 qismini o'qidi. Agar u yana 90 bet o'qisa, kitobning 5/8 qismi o'qilgan bo'lardi. Hozir kitobning o'qilmagan qismida necha bet bor?
 t masala
 = 225
 ~ 90/(5-3)*8-90/(5-3)*3
@@ -4390,7 +4390,7 @@ t geo
 = 30
 ~ 90+90-150
 u °
-! AOB va COD burchaklarni qo'shsangiz, qaysi burchak ikki marta hisoblanadi? Bu yig'indi AOD burchakdan qanchaga katta?
+! AOB va COD burchaklarni qo'shsangiz, qaysi burchak ikki marta hisoblanadi? Nurlarni tartib bilan chizib ko'ring.
 ? Hisoblang: 1 + 2 + 3 + ... + 98 + 99 + 100 + 99 + 98 + ... + 3 + 2 + 1
 t misol
 = 10000
