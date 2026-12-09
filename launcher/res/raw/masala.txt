@@ -302,7 +302,7 @@ t geo
 = 60
 ~ (50/10)*(30/10)*(40/10)
 u l
-f 0,0 50,0 50,40 0,40 | 50 sm;40 sm;;
+f 0,0 50,0 50,40 0,40 | 50 sm;;;40 sm
 f 0,40 50,40 65,55 15,55 | ;;;
 f 50,0 65,15 65,55 50,40 | 30 sm;;;
 ! Avval o'lchamlarni detsimetrga aylantiring: 10 sm = 1 dm. Hajm = bo'yi · eni · balandligi.
@@ -465,7 +465,7 @@ t geo
 = 248
 ~ 2*(10*6+10*4+6*4)
 u sm²
-f 0,0 10,0 10,4 0,4 | 10 sm;4 sm;;
+f 0,0 10,0 10,4 0,4 | 10 sm;;;4 sm
 f 0,4 10,4 13,7 3,7 | ;;;
 f 10,0 13,3 13,7 10,4 | 6 sm;;;
 ! Qutining 6 ta yog'i bor va ular juft-juft teng. Har xil uchta yoqning yuzini toping.
@@ -548,7 +548,7 @@ t geo
 = 27
 ~ (6/2)*(6/2)*(6/2)
 u ta
-f 0,0 6,0 6,6 0,6 | 6 sm;6 sm;;
+f 0,0 6,0 6,6 0,6 | 6 sm;;;6 sm
 f 0,6 6,6 8,8 2,8 | ;;;
 f 6,0 8,2 8,8 6,6 | 6 sm;;;
 ! Katta kubning bir qirrasi bo'ylab nechta kubik joylashadi? Bir qatlamda nechta kubik va nechta qatlam bor?
@@ -712,7 +712,7 @@ t geo
 = 1160
 ~ 2*(20*15+20*8+15*8)
 u sm²
-f 0,0 20,0 20,8 0,8 | 20 sm;8 sm;;
+f 0,0 20,0 20,8 0,8 | 20 sm;;;8 sm
 f 0,8 20,8 26,14 6,14 | ;;;
 f 20,0 26,6 26,14 20,8 | 15 sm;;;
 ! Qutining nechta yog'i bor? Qarama-qarshi yoqlar bir xil: har bir juftlikdagi yoqning yuzini toping.
@@ -763,7 +763,7 @@ t geo
 = 32
 ~ 4*4*4/(2*1*1)
 u ta
-f 0,0 4,0 4,4 0,4 | 4 dm;4 dm;;
+f 0,0 4,0 4,4 0,4 | 4 dm;;;4 dm
 f 0,4 4,4 5.5,5.5 1.5,5.5 | ;;;
 f 4,0 5.5,1.5 5.5,5.5 4,4 | 4 dm;;;
 ! Kubning hajmini va bitta qadoqning hajmini toping. Katta hajmda kichik hajm necha marta bor?
@@ -836,7 +836,7 @@ t geo
 = 1600
 ~ 30*20+2*30*10+2*20*10
 u sm²
-f 0,0 30,0 30,10 0,10 | 30 sm;10 sm;;
+f 0,0 30,0 30,10 0,10 | 30 sm;;;10 sm
 f 0,10 30,10 38,18 8,18 | ;;;
 f 30,0 38,8 38,18 30,10 | 20 sm;;;
 ! Qopqog'i yo'q qutining nechta yog'i bor? Tubining va yon devorlarining yuzini alohida toping.
@@ -893,7 +893,7 @@ t geo
 = 8,64
 ~ 6*12*12/100
 u dm²
-f 0,0 12,0 12,12 0,12 | 12 sm;12 sm;;
+f 0,0 12,0 12,12 0,12 | 12 sm;;;12 sm
 f 0,12 12,12 16,16 4,16 | ;;;
 f 12,0 16,4 16,16 12,12 | 12 sm;;;
 ! Kubning nechta yog'i bor va ularning har biri qanday shakl? 1 dm = 10 sm bo'lsa, 1 dm² necha sm² ga teng?
@@ -955,7 +955,7 @@ t geo
 = 4
 ~ 25*16*10/1000
 u l
-f 0,0 25,0 25,10 0,10 | 25 sm;10 sm;;
+f 0,0 25,0 25,10 0,10 | 25 sm;;;10 sm
 f 0,10 25,10 33,18 8,18 | ;;;
 f 25,0 33,8 33,18 25,10 | 16 sm;;;
 ! Avval idishning hajmini sm³ larda toping. Keyin uni litrlarga aylantiring.
@@ -1148,7 +1148,7 @@ t geo
 = 500
 ~ (5*5)*5*4
 u g
-f 0,0 5,0 5,5 0,5 | 5 dm;5 dm;;
+f 0,0 5,0 5,5 0,5 | 5 dm;;;5 dm
 f 0,5 5,5 7,7 2,7 | ;;;
 f 5,0 7,2 7,7 5,5 | 5 dm;;;
 ! Usti ochiq kubning nechta yog'i bo'yaladi? Avval bo'yaladigan yuzani toping.
@@ -1205,7 +1205,7 @@ t geo
 = 10,8
 ~ 30*30*12/1000
 u l
-f 0,0 30,0 30,12 0,12 | 30 sm;12 sm;;
+f 0,0 30,0 30,12 0,12 | 30 sm;;;12 sm
 f 0,12 30,12 39,21 9,21 | ;;;
 f 30,0 39,9 39,21 30,12 | 30 sm;;;
 ! Avval hajmni sm³ larda toping. 1 000 ga bo'lishda vergul uch xona chapga suriladi.
@@ -1262,7 +1262,7 @@ t geo
 = 5060
 ~ 2*(40*25+40*20+25*20)*(100+10)/100
 u sm²
-f 0,0 40,0 40,20 0,20 | 40 sm;20 sm;;
+f 0,0 40,0 40,20 0,20 | 40 sm;;;20 sm
 f 0,20 40,20 52,32 12,32 | ;;;
 f 40,0 52,12 52,32 40,20 | 25 sm;;;
 ! Avval qutining sirtini toping: qarama-qarshi yoqlar teng. Keyin unga o'zining 10 % ini qo'shing.
@@ -1343,7 +1343,7 @@ t geo
 = 400
 ~ 25*10*2*4/5
 u m³
-f 0,0 25,0 25,2 0,2 | 25 m;2 m;;
+f 0,0 25,0 25,2 0,2 | 25 m;;;2 m
 f 0,2 25,2 33,10 8,10 | ;;;
 f 25,0 33,8 33,10 25,2 | 10 m;;;
 ! Avval basseyn hajmini toping: uzunlik · en · chuqurlik. Sonning 4/5 qismini topish uchun uni 5 ga bo'lib, 4 ga ko'paytiring.
@@ -1426,7 +1426,7 @@ t geo
 = 272
 ~ 20*8+2*(20*2)+2*(8*2)
 u m²
-f 0,0 20,0 20,2 0,2 | 20 m;2 m;;
+f 0,0 20,0 20,2 0,2 | 20 m;;;2 m
 f 0,2 20,2 27,9 7,9 | ;;;
 f 20,0 27,7 27,9 20,2 | 8 m;;;
 ! Tubi qanday shakl va uning yuzi qancha? Devorlar juft-juft bir xil: ikkitasi uzun, ikkitasi kalta. Ustki tomoni qoplanmaydi.
@@ -1550,7 +1550,7 @@ t geo
 = 32000
 ~ 8*5*0.8*1000
 u l
-f 0,0 8,0 8,0.8 0,0.8 | 8 m;0,8 m;;
+f 0,0 8,0 8,0.8 0,0.8 | 8 m;;;0,8 m
 f 0,0.8 8,0.8 11,3.8 3,3.8 | ;;;
 f 8,0 11,3 11,3.8 8,0.8 | 5 m;;;
 ! Suv ham to'g'ri burchakli parallelepiped shaklida, uning balandligi suv sathiga teng. Hajmni m³ da topib, keyin litrga o'tkazing.
@@ -1618,7 +1618,7 @@ t geo
 = 6
 ~ 20*10*1.5/50
 u soat
-f 0,0 20,0 20,1.5 0,1.5 | 20 m;1,5 m;;
+f 0,0 20,0 20,1.5 0,1.5 | 20 m;;;1,5 m
 f 0,1.5 20,1.5 27,8.5 7,8.5 | ;;;
 f 20,0 27,7 27,8.5 20,1.5 | 10 m;;;
 ! Avval basseyn hajmini toping: uzunlik · en · chuqurlik. Keyin bu hajmda 50 m³ necha marta borligini toping.
@@ -1709,7 +1709,7 @@ t geo
 = 216
 ~ 6*(60/10)*(60/10)
 u dm²
-f 0,0 60,0 60,60 0,60 | 60 sm;60 sm;;
+f 0,0 60,0 60,60 0,60 | 60 sm;;;60 sm
 f 0,60 60,60 80,80 20,80 | ;;;
 f 60,0 80,20 80,80 60,60 | 60 sm;;;
 ! Kubning nechta yog'i bor va har biri qanday shakl? 1 dm = 10 sm ekanidan foydalanib, qirrani avval dm ga o'tkazish qulay.
@@ -1834,7 +1834,7 @@ t geo
 = 360
 ~ 30*18*8/12
 u kishi
-f 0,0 30,0 30,8 0,8 | 30 m;8 m;;
+f 0,0 30,0 30,8 0,8 | 30 m;;;8 m
 f 0,8 30,8 40,18 10,18 | ;;;
 f 30,0 40,10 40,18 30,8 | 18 m;;;
 ! Avval zalning hajmini toping: uzunlik · en · balandlik. Bu hajmda 12 m³ necha marta bor?
@@ -1962,7 +1962,7 @@ t geo
 = 3000
 ~ (2*10)*(1.5*10)*(1*10)
 u l
-f 0,0 2,0 2,1 0,1 | 2 m;1 m;;
+f 0,0 2,0 2,1 0,1 | 2 m;;;1 m
 f 0,1 2,1 2.65,1.65 0.65,1.65 | ;;;
 f 2,0 2.65,0.65 2.65,1.65 2,1 | 1,5 m;;;
 ! Hamma o'lchamlarni detsimetrga aylantiring: 1 m = 10 dm. Hajm dm³ da chiqsa, u litrlar soniga teng.
@@ -2050,7 +2050,7 @@ t geo
 = 720
 ~ 5*12*12
 u dm²
-f 0,0 12,0 12,12 0,12 | 12 dm;12 dm;;
+f 0,0 12,0 12,12 0,12 | 12 dm;;;12 dm
 f 0,12 12,12 16,16 4,16 | ;;;
 f 12,0 16,4 16,16 12,12 | 12 dm;;;
 ! Kubning har bir yog'i qanday shakl? Usti ochiq bakning nechta yog'i bor?
@@ -2167,7 +2167,7 @@ t geo
 = 30
 ~ 15*8*6/24
 u daqiqa
-f 0,0 15,0 15,6 0,6 | 15 dm;6 dm;;
+f 0,0 15,0 15,6 0,6 | 15 dm;;;6 dm
 f 0,6 15,6 20,11 5,11 | ;;;
 f 15,0 20,5 20,11 15,6 | 8 dm;;;
 ! Avval bakning hajmini toping: uzunlik · en · balandlik. 1 dm³ ga 1 l suv sig'adi.
@@ -2271,7 +2271,7 @@ t geo
 = 162
 ~ 12*5+2*12*3+2*5*3
 u m²
-f 0,0 12,0 12,3 0,3 | 12 m;3 m;;
+f 0,0 12,0 12,3 0,3 | 12 m;;;3 m
 f 0,3 12,3 16,7 4,7 | ;;;
 f 12,0 16,4 16,7 12,3 | 5 m;;;
 ! Tom qanday o'lchamli to'g'ri to'rtburchak? Devorlarning ikkitasi uzun, ikkitasi kalta: ularning o'lchamlari qanday?
@@ -2454,7 +2454,7 @@ t geo
 = 60
 ~ 8*5*150/100
 u m³
-f 0,0 800,0 800,150 0,150 | uzunligi 8 m;150 sm;;
+f 0,0 800,0 800,150 0,150 | uzunligi 8 m;;;150 sm
 f 0,150 800,150 1050,400 250,400 | ;;;
 f 800,0 1050,250 1050,400 800,150 | 5 m;;;
 ! Chuqurlikni metrga aylantiring: 100 sm = 1 m. Keyin hajmni toping.
@@ -2644,7 +2644,7 @@ t geo
 = 63
 ~ 60*30*(40-5)/1000
 u l
-f 0,0 60,0 60,40 0,40 | 60 sm;40 sm;;
+f 0,0 60,0 60,40 0,40 | 60 sm;;;40 sm
 f 0,40 60,40 80,60 20,60 | ;;;
 f 60,0 80,20 80,60 60,40 | 30 sm;;;
 ! Suv qatlamining balandligi qancha? Hajmni sm³ da topgach, 1 dm³ da necha sm³ borligini eslang.
@@ -2782,7 +2782,7 @@ t geo
 = 40
 ~ 2*(5+4)*2.5-5
 u m²
-f 0,0 5,0 5,2.5 0,2.5 | 5 m;2,5 m;;
+f 0,0 5,0 5,2.5 0,2.5 | 5 m;;;2,5 m
 f 0,2.5 5,2.5 6.7,4.2 1.7,4.2 | ;;;
 f 5,0 6.7,1.7 6.7,4.2 5,2.5 | 4 m;;;
 ! Xonada 4 ta devor bor: ikkitasining uzunligi 5 m, ikkitasiniki 4 m. Har bir devor balandligi 2,5 m bo'lgan to'g'ri to'rtburchak.
@@ -2813,7 +2813,7 @@ t geo
 = 72
 ~ (12*10/20)*(80/20)*(6*10/20)
 u ta
-f 0,0 12,0 12,6 0,6 | 12 dm;6 dm;;
+f 0,0 12,0 12,6 0,6 | 12 dm;;;6 dm
 f 0,6 12,6 16,10 4,10 | ;;;
 f 12,0 16,4 16,10 12,6 | 80 sm;;;
 ! Hamma o'lchamlarni santimetrga o'tkazing. Uzunligi, eni va balandligi bo'ylab nechtadan quti teriladi?
@@ -2903,7 +2903,7 @@ t geo
 = 7400
 ~ 50*40+2*50*30+2*40*30
 u sm²
-f 0,0 50,0 50,30 0,30 | 50 sm;30 sm;;
+f 0,0 50,0 50,30 0,30 | 50 sm;;;30 sm
 f 0,30 50,30 66,46 16,46 | ;;;
 f 50,0 66,16 66,46 50,30 | 40 sm;;;
 ! Qopqoq bo'lmagani uchun 6 ta emas, 5 ta yoq bo'yaladi. Yon devorlardan qaysilari juft-juft bir xil?
@@ -2928,7 +2928,7 @@ t masala
 = 80
 ~ 4*2*1*1000/(60+40)
 u daqiqa
-f 0,0 4,0 4,1 0,1 | 4 m;1 m;;
+f 0,0 4,0 4,1 0,1 | 4 m;;;1 m
 f 0,1 4,1 5.3,2.3 1.3,2.3 | ;;;
 f 4,0 5.3,1.3 5.3,2.3 4,1 | 2 m;;;
 ! Avval hovuz hajmini toping va uni litrga o'tkazing. Ikkala quvur birga bir daqiqada necha litr suv quyadi?
@@ -2963,7 +2963,7 @@ t geo
 = 300
 ~ (1*10)*8*(0.5*10)*3/4
 u l
-f 0,0 1,0 1,0.5 0,0.5 | 1 m;0,5 m;;
+f 0,0 1,0 1,0.5 0,0.5 | 1 m;;;0,5 m
 f 0,0.5 1,0.5 1.3,0.8 0.3,0.8 | ;;;
 f 1,0 1.3,0.3 1.3,0.8 1,0.5 | 8 dm;;;
 ! O'lchamlarni detsimetrga o'tkazsangiz, hajm darhol dm³ da, ya'ni litrda chiqadi. Keyin uning 3/4 qismini toping.
@@ -3094,7 +3094,7 @@ t geo
 = 27
 ~ 2*(30*20+30*15+20*15)/100
 u dm²
-f 0,0 30,0 30,15 0,15 | 30 sm;15 sm;;
+f 0,0 30,0 30,15 0,15 | 30 sm;;;15 sm
 f 0,15 30,15 40,25 10,25 | ;;;
 f 30,0 40,10 40,25 30,15 | 20 sm;;;
 ! Qutining 6 ta yog'i bor va ular juft-juft teng. 1 dm² = 100 sm².
@@ -3371,7 +3371,7 @@ t geo
 = 98
 ~ 2*(60*40+60*25+40*25)/100
 u dm²
-f 0,0 60,0 60,25 0,25 | 60 sm;25 sm;;
+f 0,0 60,0 60,25 0,25 | 60 sm;;;25 sm
 f 0,25 60,25 80,45 20,45
 f 60,0 80,20 80,45 60,25 | 40 sm;;;
 ! Chamadonning 6 ta yog'i bor, qarama-qarshi yoqlar teng. 1 dm² necha sm² ekanini eslang.
@@ -3437,7 +3437,7 @@ t geo
 = 50
 ~ (3*100/60)*(2*100/40)*(0.8*100/40)
 u ta
-f 0,0 3,0 3,0.8 0,0.8 | 3 m;0,8 m;;
+f 0,0 3,0 3,0.8 0,0.8 | 3 m;;;0,8 m
 f 0,0.8 3,0.8 4,1.8 1,1.8
 f 3,0 4,1 4,1.8 3,0.8 | 2 m;;;
 ! Hamma o'lchamlarni sm ga aylantiring. Bo'lim uzunligi bo'ylab, eni bo'ylab va balandligi bo'ylab nechtadan chamadon qator turadi?
@@ -3522,7 +3522,7 @@ t geo
 = 215
 ~ 1.2*10*(0.5*10)*(0.6*10)-145
 u l
-f 0,0 1.2,0 1.2,0.6 0,0.6 | 1,2 m;0,6 m;;
+f 0,0 1.2,0 1.2,0.6 0,0.6 | 1,2 m;;;0,6 m
 f 0,0.6 1.2,0.6 1.6,1 0.4,1
 f 1.2,0 1.6,0.4 1.6,1 1.2,0.6 | 0,5 m;;;
 ! Hamma o'lchamlarni dm ga aylantiring. 1 dm³ hajmga necha litr suv sig'adi?
@@ -3746,7 +3746,7 @@ t geo
 = 2,28
 ~ (2*1.5+2*2*1.2+2*1.5*1.2)*0.2
 u kg
-f 0,0 2,0 2,1.2 0,1.2 | 2 m;1,2 m;;
+f 0,0 2,0 2,1.2 0,1.2 | 2 m;;;1,2 m
 f 0,1.2 2,1.2 2.7,1.9 0.7,1.9
 f 2,0 2.7,0.7 2.7,1.9 2,1.2 | 1,5 m;;;
 ! Konteynerning nechta yog'i bo'yaladi? Qarama-qarshi yon yoqlar bir xil ekanidan foydalaning.
