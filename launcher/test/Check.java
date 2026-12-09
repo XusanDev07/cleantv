@@ -147,6 +147,11 @@ public class Check {
         eq("1 234 567 890", Kasr.group("1234567890"), "group");
         eq("12 345,678", Kasr.group("12345,678"), "group decimal");
         eq("999", Kasr.group("999"), "short");
+        // Saved answers come back through Kasr.clean: Android's prefs XML pads a value ending in '\n' with spaces.
+        eq("", Kasr.clean("    "), "clean: indentation only");
+        eq("2 3/4", Kasr.clean("2 3/4"), "clean: mixed kept");
+        eq("12", Kasr.clean("12a"), "clean: junk dropped");
+        eq("2 ", Kasr.clean("2 "), "clean: typing a mixed number");
     }
 
     static void toplam() throws Exception {

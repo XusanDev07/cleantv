@@ -48,7 +48,7 @@ public class Masala extends Activity {
     Javob[] fields;
     TextView[] hintBtn, hintText;
     View[] cards;
-    TextView reward, progress, msg;
+    TextView reward, progress, msg, checkBtn;
     ScrollView scroll;
     LinearLayout col;
     FrameLayout keypad;
@@ -75,7 +75,7 @@ public class Masala extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
-        if (set != null) prefs().edit().putString("answers", String.join("\n", ans)).commit();
+        if (set != null) prefs().edit().putString("answers", String.join(";", ans)).commit();
     }
 
     SharedPreferences prefs() { return getSharedPreferences("masala", MODE_PRIVATE); }
@@ -135,8 +135,9 @@ public class Masala extends Activity {
         for (Toplam t : all) if (t.id == id) set = t;
         int n = set.tasks.size();
         ans = new String[n];
-        String[] saved = p.getString("answers", "").split("\n", -1);
-        for (int i = 0; i < n; i++) ans[i] = i < saved.length ? saved[i] : "";
+        // ';' not '\n': Android's prefs XML pads a value that ends in '\n' with indentation spaces.
+        String[] saved = p.getString("answers", "").split(";", -1);
+        for (int i = 0; i < n; i++) ans[i] = i < saved.length ? Kasr.clean(saved[i]) : "";
         ok = p.getInt("ok", 0);
         hints = p.getInt("hints", 0);
         tasks();
@@ -165,6 +166,7 @@ public class Masala extends Activity {
         col.setPadding(80, 4, 80, 36);
         for (int i = 0; i < n; i++) col.addView(card(i), margins(new LinearLayout.LayoutParams(-1, -2), 0, i > 0 ? 20 : 0));
         TextView check = button("Tekshirish", 30);
+        checkBtn = check;
         check.setOnClickListener(x -> check());
         LinearLayout.LayoutParams lp = gap(28);
         lp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -222,6 +224,12 @@ public class Masala extends Activity {
         f.setOnClickListener(x -> openKeypad(f));
         f.setOnFocusChangeListener((x, has) -> { if (has) scrollTo(c); });
         row.addView(f, new LinearLayout.LayoutParams(380, 96));
+        // The hint button sits above-right of the box: without these, RIGHT reaches the next card's hint.
+        f.setId(View.generateViewId());
+        h.setId(View.generateViewId());
+        f.setNextFocusRightId(h.getId());
+        h.setNextFocusLeftId(f.getId());
+        h.setNextFocusDownId(f.getId());
         if (!t.unit.isEmpty()) row.addView(label(t.unit, 26, Color.WHITE), margins(new LinearLayout.LayoutParams(-2, -2), 16, 0));
         left.addView(row, gap(16));
 
@@ -284,7 +292,7 @@ public class Masala extends Activity {
             }
             refresh(i);
         }
-        prefs().edit().putInt("ok", ok).putString("answers", String.join("\n", ans)).commit();
+        prefs().edit().putInt("ok", ok).putString("answers", String.join(";", ans)).commit();
         updateReward();
         if (wrong > 0) {
             play(R.raw.lose);
@@ -383,7 +391,7 @@ public class Masala extends Activity {
         keypad = null;
         shown = null;
         ((ViewGroup) root.getChildAt(0)).setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-        prefs().edit().putString("answers", String.join("\n", ans)).commit();
+        prefs().edit().putString("answers", String.join(";", ans)).commit();
         View to = fields[i];
         if (next) {
             to = col.getChildAt(col.getChildCount() - 1); // Tekshirish
@@ -418,6 +426,33 @@ public class Masala extends Activity {
             if (e.getAction() == KeyEvent.ACTION_DOWN) type(c);
             return true;
         }
+        // Up/down walks the open answers and "Tekshirish" only (hint buttons are reached with right),
+        // one press per step: the default search lands on the next card's hint, and ScrollView may only scroll.
+        View cur = getCurrentFocus();
+        if (keypad == null && set != null && (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_UP)) {
+            int at = -1, n = fields.length;
+            boolean onHint = false, onCheck = cur == checkBtn;
+            for (int i = 0; i < n; i++)
+                if (cur == fields[i] || cur == hintBtn[i]) {
+                    at = i;
+                    onHint = cur == hintBtn[i];
+                }
+            if (at >= 0 || onCheck) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                    View to = null;
+                    if (k == KeyEvent.KEYCODE_DPAD_DOWN && !onCheck) {
+                        if (onHint && (ok >> at & 1) == 0) to = fields[at];
+                        for (int i = at + 1; to == null && i < n; i++) if ((ok >> i & 1) == 0) to = fields[i];
+                        if (to == null) to = checkBtn;
+                    } else if (k == KeyEvent.KEYCODE_DPAD_UP) {
+                        for (int i = (onCheck ? n : at) - 1; to == null && i >= 0; i--) if ((ok >> i & 1) == 0) to = fields[i];
+                        if (to == null) scroll.smoothScrollTo(0, 0); // first answer: show the header and first card
+                    }
+                    if (to != null) to.requestFocus();
+                }
+                return true;
+            }
+        }
         if (keypad != null && k == KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == KeyEvent.ACTION_UP) closeKeypad(false);
             return true;
@@ -426,6 +461,7 @@ public class Masala extends Activity {
     }
 
     // ---- helpers ----
+
 
     void play(int res) {
         if (mp != null) mp.release(); // a new check cuts the previous sound

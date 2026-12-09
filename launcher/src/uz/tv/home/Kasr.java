@@ -50,6 +50,13 @@ public final class Kasr {
         return next.length() <= MAX && PREFIX.matcher(next).matches() ? next : cur;
     }
 
+    /** s typed again key by key: whatever the keys could not have produced is dropped (saved answers come back through this). */
+    public static String clean(String s) {
+        String v = "";
+        for (char c : s.toCharArray()) v = type(v, c);
+        return v;
+    }
+
     /** "1234567,5" -> "1 234 567,5": digits before the comma in threes; anything else unchanged. */
     public static String group(String s) {
         if (!s.matches("\\d+(,\\d*)?")) return s;
