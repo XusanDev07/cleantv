@@ -41,24 +41,35 @@ public class Shakl extends View {
         float padX = 76, padY = 36, w = getWidth(), h = getHeight(); // room for labels beside / above the edges
         double s = Math.min((w - 2 * padX) / Math.max(maxX - minX, 1e-9), (h - 2 * padY) / Math.max(maxY - minY, 1e-9));
         double ox = (w - (maxX - minX) * s) / 2, oy = (h - (maxY - minY) * s) / 2;
-        for (int f = 0; f < pts.size(); f++) {
+        int m = pts.size();
+        float[][] X = new float[m][], Y = new float[m][];
+        for (int f = 0; f < m; f++) {
             double[] p = pts.get(f);
             int n = p.length / 2;
-            float[] x = new float[n], y = new float[n];
-            float cx = 0, cy = 0;
-            Path path = new Path();
+            X[f] = new float[n];
+            Y[f] = new float[n];
             for (int i = 0; i < n; i++) {
-                x[i] = (float) (ox + (p[2 * i] - minX) * s);
-                y[i] = (float) (oy + (maxY - p[2 * i + 1]) * s);
-                cx += x[i] / n;
-                cy += y[i] / n;
-                if (i == 0) path.moveTo(x[i], y[i]);
-                else path.lineTo(x[i], y[i]);
+                X[f][i] = (float) (ox + (p[2 * i] - minX) * s);
+                Y[f][i] = (float) (oy + (maxY - p[2 * i + 1]) * s);
             }
+        }
+        for (int f = 0; f < m; f++) {
+            Path path = new Path();
+            path.moveTo(X[f][0], Y[f][0]);
+            for (int i = 1; i < X[f].length; i++) path.lineTo(X[f][i], Y[f][i]);
             path.close();
             fill.setAlpha(new int[]{0x40, 0x66, 0x2A}[f % 3]); // a box drawn as 3 faces reads as 3D
             c.drawPath(path, fill);
             c.drawPath(path, edge);
+        }
+        for (int f = 0; f < m; f++) {
+            float[] x = X[f], y = Y[f];
+            int n = x.length;
+            float cx = 0, cy = 0;
+            for (int i = 0; i < n; i++) {
+                cx += x[i] / n;
+                cy += y[i] / n;
+            }
             String[] l = labels.get(f);
             for (int i = 0; i < n; i++) {
                 if (l[i].isEmpty()) continue;
@@ -73,8 +84,22 @@ public class Shakl extends View {
                     ny = -ny;
                 }
                 float off = Math.abs(nx) * (text.measureText(l[i]) / 2 + 10) + Math.abs(ny) * 20;
-                c.drawText(l[i], mx + nx * off, my + ny * off + 6, text);
+                // Outside would land on another face or shape (a box's side, a path around a lawn): put it inside.
+                for (int g = 0; g < m; g++)
+                    if (g != f && inside(X[g], Y[g], mx + nx * 6, my + ny * 6)) { // just outside the edge
+                        nx = -nx;
+                        ny = -ny;
+                        break;
+                    }
+                c.drawText(l[i], mx + nx * off, my + ny * off + 7, text);
             }
         }
+    }
+
+    static boolean inside(float[] x, float[] y, float px, float py) {
+        boolean in = false;
+        for (int i = 0, j = x.length - 1; i < x.length; j = i++)
+            if ((y[i] > py) != (y[j] > py) && px < (x[j] - x[i]) * (py - y[i]) / (y[j] - y[i]) + x[i]) in = !in;
+        return in;
     }
 }

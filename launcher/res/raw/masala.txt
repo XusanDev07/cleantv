@@ -3774,7 +3774,7 @@ t geo
 = 4,32
 ~ (12*12-4*3*3)*40/1000
 u kg
-f 3,0 9,0 9,3 12,3 12,9 9,9 9,12 3,12 3,9 0,9 0,3 3,3 | ;3 m;3 m;;;;;;;;;
+f 3,0 9,0 9,3 12,3 12,9 9,9 9,12 3,12 3,9 0,9 0,3 3,3 | ;3 m;;;;;;;;;;
 ! Avval gulzor yuzini toping: butun kvadratdan nechta kichik kvadrat olib tashlangan? So'ng grammni kilogrammga aylantiring.
 ? Hisoblang va daqiqalarda ifodalang: 2 soat 45 daqiqa + 3/4 soat + 0,6 soat
 t misol
