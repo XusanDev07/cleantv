@@ -7,6 +7,7 @@ import java.util.Arrays;
 import uz.tv.home.Fon;
 import uz.tv.home.Namoz;
 import uz.tv.home.Uz;
+import uz.tv.home.Vaqt;
 
 public class Check {
     static void eq(Object expected, Object actual, String what) {
@@ -90,10 +91,29 @@ public class Check {
         eq(4, Fon.sampleSize(7680, 4320, 1280, 720), "ss 7680");
     }
 
+    static long used(long[] t, int[] type, long now) { return Vaqt.used(t, type, t.length, 0, now); }
+
+    static void vaqt() {
+        long m = 60_000;
+        int R = Vaqt.RESUMED, P = Vaqt.PAUSED, S = Vaqt.STOPPED, UP = Vaqt.STARTUP;
+        eq(0L, used(new long[0], new int[0], 90 * m), "none");
+        eq(30 * m, used(new long[]{10 * m, 40 * m, 41 * m}, new int[]{R, P, S}, 90 * m), "closed, stop after pause");
+        eq(5 * m, used(new long[]{-20 * m, 5 * m}, new int[]{R, P}, 90 * m), "from midnight only");
+        eq(0L, used(new long[]{-50 * m, -40 * m}, new int[]{R, P}, 90 * m), "yesterday");
+        eq(30 * m, used(new long[]{60 * m}, new int[]{R}, 90 * m), "open until now");
+        eq(20 * m, used(new long[]{0, 10 * m, 20 * m, 25 * m, 50 * m}, new int[]{R, P, R, P, R}, 55 * m), "sessions + open");
+        eq(10 * m, used(new long[]{10 * m, 50 * m, 60 * m}, new int[]{R, R, P}, 90 * m), "lost pause: gap dropped");
+        eq(0L, used(new long[]{10 * m, 30 * m}, new int[]{R, UP}, 90 * m), "power cut while open");
+        eq(20 * m, used(new long[]{10 * m, 20 * m, 30 * m, 40 * m}, new int[]{R, P, UP, R}, 50 * m), "after reboot");
+        // YouTube: ShellActivity hands over to MainActivity; Shell's STOPPED comes after Main's RESUMED.
+        eq(5 * m, used(new long[]{0, 0, 0, m / 60, 5 * m}, new int[]{R, P, R, S, P}, 90 * m), "stop of the previous activity");
+    }
+
     public static void main(String[] args) throws Exception {
         namozYear();
         uzText();
         fon();
+        vaqt();
         System.out.println("Check: OK");
     }
 }
