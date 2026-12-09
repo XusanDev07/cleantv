@@ -1,4 +1,8 @@
 import java.io.File;
+import java.io.IOException;
+import java.io.StringReader;
+import java.math.BigInteger;
+import java.util.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.LocalDate;
@@ -7,6 +11,7 @@ import java.util.Arrays;
 import uz.tv.home.Fon;
 import uz.tv.home.Kasr;
 import uz.tv.home.Namoz;
+import uz.tv.home.Toplam;
 import uz.tv.home.Uz;
 import uz.tv.home.Vaqt;
 
@@ -140,12 +145,211 @@ public class Check {
         eq("999", Kasr.group("999"), "short");
     }
 
+    static void toplam() throws Exception {
+        List<Toplam> s = Toplam.parse(Files.newBufferedReader(Paths.get("test/masala-namuna.txt")));
+        eq(2, s.size(), "sets"); eq(61, s.get(1).id, "id"); eq(Toplam.QIYIN, s.get(1).level, "level");
+        eq("sm²", s.get(0).tasks.get(4).unit, "unit");
+        eq("[0.0, 0.0, 10.0, 0.0, 10.0, 4.0, 6.0, 4.0, 6.0, 7.0, 0.0, 7.0]", Arrays.toString(Toplam.points(s.get(0).tasks.get(4).figs.get(0))), "points");
+        eq("[10 sm, 4 sm, , , 6 sm, 7 sm]", Arrays.toString(Toplam.labels(s.get(0).tasks.get(4).figs.get(0))), "labels");
+        eq(10, Toplam.reward(Toplam.OSON, 0), "oson"); eq(6, Toplam.reward(Toplam.OSON, 2), "oson 2 hints");
+        eq(32, Toplam.reward(Toplam.QIYIN, 1), "qiyin 1 hint"); eq(0, Toplam.reward(Toplam.ORTA, 10), "orta all hints");
+        Set<Integer> none = new HashSet<>();
+        eq(61, Toplam.pick(s, none, 61, new Random(1)), "pending kept");
+        eq(1, Toplam.pick(s, new HashSet<>(Arrays.asList(61)), 61, new Random(1)), "solved pending ignored");
+        eq(-1, Toplam.pick(s, new HashSet<>(Arrays.asList(1, 61)), -1, new Random(1)), "all solved");
+        eq("[]", errors(s, false).toString(), "fixture valid");
+        s.get(1).tasks.get(1).answer = "36001";
+        eq(true, errors(s, false).toString().contains("61.2"), "calc mismatch caught");
+        s.get(1).tasks.get(1).answer = "36000"; s.get(1).tasks.get(1).hint = "Javob 36 000 so'm.";
+        eq(true, errors(s, false).toString().contains("61.2"), "hint leak caught");
+        eq("[7, 1]", Arrays.toString(eval("(1+2.5)*4/2")), "eval");
+        for (String bad : new String[]{"? x\n", "# 5 juda\n", "# 5 oson\n? x\nt misol\n~ 1\n! h\n"})
+            try { Toplam.parse(new StringReader(bad)); throw new AssertionError("parsed: " + bad); } catch (IOException e) { }
+    }
+
+    // ---- masala content: exact calc, validator, blind re-solve ----
+
+    /** Value of a "~" line: numbers (decimal point), + - * / ( ); {numerator, denominator > 0} in lowest terms. */
+    static BigInteger[] eval(String calc) {
+        int[] at = {0};
+        String e = calc.replace(" ", "");
+        BigInteger[] v = sum(e, at);
+        if (at[0] != e.length()) throw new IllegalArgumentException("junk at " + at[0] + " in " + calc);
+        return v;
+    }
+
+    static BigInteger[] sum(String e, int[] at) {
+        BigInteger[] v = product(e, at);
+        while (at[0] < e.length() && (e.charAt(at[0]) == '+' || e.charAt(at[0]) == '-')) {
+            boolean plus = e.charAt(at[0]++) == '+';
+            BigInteger[] w = product(e, at);
+            v = frac(v[0].multiply(w[1]).add((plus ? w[0] : w[0].negate()).multiply(v[1])), v[1].multiply(w[1]));
+        }
+        return v;
+    }
+
+    static BigInteger[] product(String e, int[] at) {
+        BigInteger[] v = atom(e, at);
+        while (at[0] < e.length() && (e.charAt(at[0]) == '*' || e.charAt(at[0]) == '/')) {
+            boolean times = e.charAt(at[0]++) == '*';
+            BigInteger[] w = atom(e, at);
+            v = times ? frac(v[0].multiply(w[0]), v[1].multiply(w[1])) : frac(v[0].multiply(w[1]), v[1].multiply(w[0]));
+        }
+        return v;
+    }
+
+    static BigInteger[] atom(String e, int[] at) {
+        if (at[0] < e.length() && e.charAt(at[0]) == '(') {
+            at[0]++;
+            BigInteger[] v = sum(e, at);
+            if (at[0] >= e.length() || e.charAt(at[0]++) != ')') throw new IllegalArgumentException("missing ) in " + e);
+            return v;
+        }
+        int i = at[0];
+        while (at[0] < e.length() && (Character.isDigit(e.charAt(at[0])) || e.charAt(at[0]) == '.')) at[0]++;
+        String num = e.substring(i, at[0]);
+        if (!num.matches("\\d+(\\.\\d+)?")) throw new IllegalArgumentException("number expected at " + i + " in " + e);
+        BigInteger[] v = Kasr.parse(num.replace('.', ','));
+        return v;
+    }
+
+    static BigInteger[] frac(BigInteger p, BigInteger q) {
+        if (q.signum() == 0) throw new ArithmeticException("division by zero");
+        if (q.signum() < 0) { p = p.negate(); q = q.negate(); }
+        BigInteger g = p.gcd(q);
+        return g.signum() == 0 ? new BigInteger[]{p, q} : new BigInteger[]{p.divide(g), q.divide(g)};
+    }
+
+    /** Number tokens of a text, with "12 000" read as 12000 and "2,5" as a decimal. */
+    static List<String> numbers(String text) {
+        java.util.regex.Matcher g = java.util.regex.Pattern.compile("\\d{1,3}( \\d{3})+").matcher(text);
+        StringBuffer b = new StringBuffer();
+        while (g.find()) g.appendReplacement(b, g.group().replace(" ", ""));
+        g.appendTail(b);
+        List<String> out = new ArrayList<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+(,\\d+|/\\d+)?").matcher(b);
+        while (m.find()) out.add(m.group());
+        return out;
+    }
+
+    static List<String> errors(List<Toplam> sets, boolean full) {
+        List<String> err = new ArrayList<>();
+        Set<Integer> ids = new HashSet<>();
+        Set<String> texts = new HashSet<>();
+        for (Toplam s : sets) {
+            String id = String.valueOf(s.id);
+            if (!ids.add(s.id)) err.add(id + ": duplicate id");
+            if (s.tasks.size() != Toplam.SONI[s.level]) err.add(id + ": " + s.tasks.size() + " tasks, expected " + Toplam.SONI[s.level]);
+            int[] k = new int[3];
+            for (Toplam.Topshiriq t : s.tasks) k[Arrays.asList("misol", "masala", "geo").indexOf(t.type)]++;
+            boolean mix = s.level == Toplam.OSON ? k[0] == 2 && k[1] == 2 && k[2] == 1
+                : s.level == Toplam.ORTA ? k[0] == 4 && k[1] == 4 && k[2] == 2
+                : k[0] >= 1 && k[1] >= 2 && k[2] >= 1;
+            if (!mix) err.add(id + ": misol/masala/geo " + k[0] + "/" + k[1] + "/" + k[2]);
+            if (full) {
+                int want = s.id <= 20 ? Toplam.OSON : s.id <= 60 ? Toplam.ORTA : Toplam.QIYIN;
+                if (s.id < 1 || s.id > 100 || s.level != want) err.add(id + ": id/level " + Toplam.DARAJA[s.level]);
+            }
+            for (int i = 0; i < s.tasks.size(); i++) {
+                Toplam.Topshiriq t = s.tasks.get(i);
+                String at = id + "." + (i + 1) + ": ";
+                BigInteger[] a = Kasr.parse(t.answer);
+                if (a == null) err.add(at + "answer '" + t.answer + "' is not in the answer grammar");
+                try {
+                    BigInteger[] c = eval(t.calc);
+                    if (a != null && !Arrays.equals(a, c)) err.add(at + "calc " + t.calc + " = " + c[0] + "/" + c[1] + ", answer " + t.answer);
+                } catch (RuntimeException e) {
+                    err.add(at + "calc: " + e.getMessage());
+                }
+                if (t.text.length() > 320) err.add(at + "text " + t.text.length() + " > 320");
+                if (t.hint.length() > 300) err.add(at + "hint " + t.hint.length() + " > 300");
+                if (!texts.add(t.text)) err.add(at + "same text as another task");
+                if (a != null && t.answer.replaceAll("\\D", "").length() >= 2) {
+                    List<String> inText = numbers(t.text);
+                    for (String n : numbers(t.hint)) {
+                        boolean given = false;
+                        for (String q : inText) given |= Kasr.same(q, n);
+                        if (Kasr.same(n, t.answer) && !given) err.add(at + "hint says the answer (" + n + ")");
+                    }
+                }
+                for (String f : t.figs) {
+                    try {
+                        double[] p = Toplam.points(f);
+                        String[] l = Toplam.labels(f);
+                        int n = p.length / 2;
+                        if (n < 3) err.add(at + "figure needs 3+ points");
+                        for (int j = 0; j < n; j++) {
+                            double dx = Math.abs(p[2 * ((j + 1) % n)] - p[2 * j]), dy = Math.abs(p[2 * ((j + 1) % n) + 1] - p[2 * j + 1]);
+                            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+(?:[.,]\\d+)?)").matcher(l[j]);
+                            if ((dx == 0 || dy == 0) && m.find() && Double.parseDouble(m.group(1).replace(',', '.')) != dx + dy)
+                                err.add(at + "label '" + l[j] + "' on an edge of length " + (dx + dy));
+                        }
+                    } catch (IllegalArgumentException e) {
+                        err.add(at + "figure: " + e.getMessage());
+                    }
+                }
+            }
+        }
+        if (full && (sets.size() != 100 || ids.size() != 100)) err.add("sets: " + sets.size() + ", expected 100 with ids 1..100");
+        return err;
+    }
+
+    static List<Toplam> read(String file) throws IOException {
+        return Toplam.parse(Files.newBufferedReader(Paths.get(file), StandardCharsets.UTF_8));
+    }
+
+    /** The file without answers, calcs and comments (and without hints unless asked): what a blind solver sees. */
+    static void strip(String file, boolean hints) throws IOException {
+        for (String l : Files.readAllLines(Paths.get(file), StandardCharsets.UTF_8))
+            if (!l.startsWith("= ") && !l.startsWith("~ ") && !l.startsWith("//") && (hints || !l.startsWith("! ")))
+                System.out.println(l);
+    }
+
+    /** Solver lines "<id>.<n> <answer>" (or "? why" / "! why") against the file's answers; prints every difference. */
+    static void blind(String file, String[] answerFiles) throws IOException {
+        Map<String, String> db = new LinkedHashMap<>();
+        for (Toplam s : read(file))
+            for (int i = 0; i < s.tasks.size(); i++) db.put(s.id + "." + (i + 1), s.tasks.get(i).answer);
+        Set<String> seen = new HashSet<>();
+        int bad = 0;
+        for (String f : answerFiles)
+            for (String l : Files.readAllLines(Paths.get(f), StandardCharsets.UTF_8)) {
+                l = l.trim();
+                if (l.isEmpty()) continue;
+                int sp = l.indexOf(' ');
+                String key = sp < 0 ? l : l.substring(0, sp), ans = sp < 0 ? "" : l.substring(sp + 1).trim();
+                if (!db.containsKey(key)) { System.out.println("unknown: " + l); bad++; continue; }
+                if (ans.startsWith("!")) { System.out.println("hint " + key + " " + ans); bad++; continue; }
+                seen.add(key);
+                if (ans.startsWith("?")) { System.out.println("unclear " + key + " " + ans + " (db " + db.get(key) + ")"); bad++; continue; }
+                String norm = ans.replace('.', ',');
+                if (norm.matches("\\d{1,3}( \\d{3})+(,\\d+)?")) norm = norm.replace(" ", "");
+                if (!Kasr.same(norm, db.get(key))) { System.out.println("differs " + key + " solver " + ans + " db " + db.get(key)); bad++; }
+            }
+        for (String key : db.keySet()) if (!seen.contains(key)) { System.out.println("missing " + key); bad++; }
+        System.out.println("blind: " + bad + " to look at, " + db.size() + " tasks");
+    }
+
     public static void main(String[] args) throws Exception {
+        if (args.length > 1 && args[0].equals("strip")) { strip(args[1], args.length > 2 && args[2].equals("hints")); return; }
+        if (args.length > 1 && args[0].equals("blind")) { blind(args[1], Arrays.copyOfRange(args, 2, args.length)); return; }
+        if (args.length > 1 && args[0].equals("check")) {
+            List<String> e = errors(read(args[1]), false);
+            for (String x : e) System.out.println(x);
+            System.out.println(e.isEmpty() ? "check: OK" : "check: " + e.size() + " errors");
+            if (!e.isEmpty()) System.exit(1);
+            return;
+        }
         namozYear();
         uzText();
         fon();
         vaqt();
         kasr();
+        toplam();
+        if (Files.exists(Paths.get("res/raw/masala.txt"))) {
+            List<String> e = errors(read("res/raw/masala.txt"), false);
+            if (!e.isEmpty()) throw new AssertionError("res/raw/masala.txt:\n" + String.join("\n", e));
+        }
         System.out.println("Check: OK");
     }
 }
