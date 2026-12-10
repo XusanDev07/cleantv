@@ -16,3 +16,8 @@ tools/
 
 # 2026-12-08 cleanup reports and the malware samples found on the TV: local only
 2026-12-08-32FSV22/
+
+# Local only: working notes, and a wallpaper licensed for personal use only
+launcher/docs/
+launcher/fon/01-interstellar.*
+launcher/fonlar/interstellar.jpg

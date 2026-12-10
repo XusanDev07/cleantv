@@ -28,7 +28,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * Math sets that earn YouTube minutes for today (docs/2026-12-09-masala-vaqt-design.md). Opened by
+ * Math sets that earn YouTube minutes for today (README.md, "Math sets"). Opened by
  * com.android.qorovul when the time is up. State lives in the "masala" prefs, saved with commit():
  * the vendor force-stops this package whenever YouTube opens.
  */

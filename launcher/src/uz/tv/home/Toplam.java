@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-/** One math set from res/raw/masala.txt (format: docs/2026-12-09-masala-vaqt-design.md); pure, so test/Check.java can run it. */
+/** One math set from res/raw/masala.txt (format: README.md, "Math sets"); pure, so test/Check.java can run it. */
 public final class Toplam {
     public static final int OSON = 0, ORTA = 1, QIYIN = 2;
     public static final String[] DARAJA = {"oson", "orta", "qiyin"};

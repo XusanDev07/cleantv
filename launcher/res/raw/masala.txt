@@ -1,4 +1,4 @@
-// Namuna: format va daraja o'lchovi (dizayn: Mazmun qoidalari)
+// Format and content rules: README.md, "Math sets"
 # 1 oson
 ? (1 000 - 136) : 8 + 12 · 15 ifodaning qiymatini toping.
 t misol
