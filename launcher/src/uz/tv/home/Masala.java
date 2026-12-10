@@ -221,7 +221,7 @@ public class Masala extends Activity {
         Javob f = new Javob(this, i, true);
         fields[i] = f;
         f.set(ans[i], (ok >> i & 1) != 0 ? Javob.TOGRI : Javob.ODDIY);
-        f.setOnClickListener(x -> openKeypad(f));
+        f.setOnClickListener(x -> { if ((ok >> i & 1) == 0) openKeypad(f); });
         f.setOnFocusChangeListener((x, has) -> { if (has) scrollTo(c); });
         row.addView(f, new LinearLayout.LayoutParams(380, 96));
         // The hint button sits above-right of the box: without these, RIGHT reaches the next card's hint.
@@ -246,10 +246,9 @@ public class Masala extends Activity {
         return c;
     }
 
-    /** Solved answers are locked green; an opened hint stays open. */
+    /** Solved answers are locked green (focusable to look at, not editable); an opened hint stays open. */
     void refresh(int i) {
         boolean done = (ok >> i & 1) != 0, open = (hints >> i & 1) != 0;
-        fields[i].setFocusable(!done);
         hintBtn[i].setVisibility(done || open ? View.GONE : View.VISIBLE);
         // A GONE target makes RIGHT fall back to the default search, which finds another card's hint.
         fields[i].setNextFocusRightId(done || open ? fields[i].getId() : hintBtn[i].getId());
@@ -418,7 +417,8 @@ public class Masala extends Activity {
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
-        boolean typing = keypad != null || getCurrentFocus() instanceof Javob;
+        View cur = getCurrentFocus();
+        boolean typing = keypad != null || cur instanceof Javob && (ok >> ((Javob) cur).index & 1) == 0;
         char c = 0;
         if (k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9) c = (char) ('0' + k - KeyEvent.KEYCODE_0);
         else if (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9) c = (char) ('0' + k - KeyEvent.KEYCODE_NUMPAD_0);
@@ -430,9 +430,8 @@ public class Masala extends Activity {
             if (e.getAction() == KeyEvent.ACTION_DOWN) type(c);
             return true;
         }
-        // Up/down walks the open answers and "Tekshirish" only (hint buttons are reached with right),
-        // one press per step: the default search lands on the next card's hint, and ScrollView may only scroll.
-        View cur = getCurrentFocus();
+        // Up/down walks every answer (solved ones too, to look at) and "Tekshirish"; hint buttons are reached with right.
+        // One press per step: the default search lands on the next card's hint, and ScrollView may only scroll.
         if (keypad == null && set != null && (k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_UP)) {
             int at = -1, n = fields.length;
             boolean onHint = false, onCheck = cur == checkBtn;
@@ -445,12 +444,11 @@ public class Masala extends Activity {
                 if (e.getAction() == KeyEvent.ACTION_DOWN) {
                     View to = null;
                     if (k == KeyEvent.KEYCODE_DPAD_DOWN && !onCheck) {
-                        if (onHint && (ok >> at & 1) == 0) to = fields[at];
-                        for (int i = at + 1; to == null && i < n; i++) if ((ok >> i & 1) == 0) to = fields[i];
-                        if (to == null) to = checkBtn;
+                        to = onHint ? fields[at] : at + 1 < n ? fields[at + 1] : checkBtn;
                     } else if (k == KeyEvent.KEYCODE_DPAD_UP) {
-                        for (int i = (onCheck ? n : at) - 1; to == null && i >= 0; i--) if ((ok >> i & 1) == 0) to = fields[i];
-                        if (to == null) scroll.smoothScrollTo(0, 0); // first answer: show the header and first card
+                        int i = (onCheck ? n : at) - 1;
+                        if (i >= 0) to = fields[i];
+                        else scroll.smoothScrollTo(0, 0); // first answer: show the header and first card
                     }
                     if (to != null) to.requestFocus();
                 }
